@@ -43,6 +43,7 @@ All notable changes to this project will be documented in this file. This projec
 - **Added**: Notifications v1: `get_subscriptions` operation to list all subscriptions for a notification type; `tracking_identifier` field (new `TrackingFilter`/`TrackingIdentifier` types) on `EventFilter` for filtering shipment tracking milestone notifications; new `SHIPMENT_TRACKING_MILESTONE_CHANGED` notification type
 - **Added**: External Fulfillment Location 2026-07-30: new sandbox-only API for creating test locations and merchants (`create_sandbox_location`)
 - **Added**: External Fulfillment Shipments 2024-09-11: sandbox-only `create_sandbox_shipment` and `update_sandbox_shipment` operations for simulating order creation and shipment status, invoice, and transport capacity changes
+- **Added**: Notifications: new `LISTINGS_ITEM_SUBMISSION_STATUS_CHANGED` notification (`Notifications::ListingsItemSubmissionStatusChanged`), delivered when a listings item submission completes or fails
 - **Changed**: External Fulfillment Shipments 2024-09-11: `status` parameter on `update_package_status` is now scoped to the Seller Flex program instead of being deprecated
 - **Added**: Promotions 2025-12-01: new API for searching and managing promotions (`search_promotions`, `get_promotion`, `get_selection`)
 - **Added**: Support 2025-02-01: new API for support cases (`list_cases`, `get_case`, `list_contacts`)
