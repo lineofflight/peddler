@@ -18,7 +18,11 @@ module Peddler
         # The date and time that the fulfillment order was received.
         attribute(:receive_time, String, null: false, from: "receiveTime")
 
-        # The sales channel for the fulfillment order.
+        # The sales channel for the fulfillment request. This value is required if the channel has compliance
+        # requirements for accepted carriers or carrier dispatch speed. Supported channels include the following:
+        # `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`, `BESTBUY`,
+        # `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters
+        # and are available for speed performance tracking in Seller Central or the ASCS console.
         attribute?(:channel, String)
 
         # The destination for the fulfillment order.

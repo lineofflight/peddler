@@ -18,6 +18,7 @@ pub mod listings_item_issues_change;
 pub mod listings_item_issues_change_notification_2023_12_13;
 pub mod listings_item_mfn_quantity_change;
 pub mod listings_item_status_change;
+pub mod listings_item_submission_status_changed;
 pub mod order_change;
 pub mod pricing_health;
 pub mod product_type_definitions_change;

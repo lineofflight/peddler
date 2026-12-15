@@ -325,7 +325,7 @@ pub struct CreateOrderLineItem {
 /// The request body schema for `createOrder`.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct CreateOrderRequest {
-    /// The sales channel of the fulfillment order.
+    /// The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`, `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed performance tracking in Seller Central or the ASCS console.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub channel: ::std::option::Option<CreateOrderRequestChannel>,
     /// The destination of the fulfillment order.
@@ -352,7 +352,7 @@ pub struct CreateOrderRequest {
     )]
     pub payment_information: ::std::option::Option<PaymentInformation>,
 }
-/// The sales channel of the fulfillment order.
+/// The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`, `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed performance tracking in Seller Central or the ASCS console.
 #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct CreateOrderRequestChannel(::std::string::String);
@@ -372,8 +372,8 @@ impl ::std::str::FromStr for CreateOrderRequestChannel {
     fn from_str(
         value: &str,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if value.chars().count() > 40usize {
-            return Err("longer than 40 characters".into());
+        if value.chars().count() > 50usize {
+            return Err("longer than 50 characters".into());
         }
         Ok(Self(value.to_string()))
     }
@@ -508,7 +508,7 @@ pub struct EstimatedPrice {
 /// General information about a fulfillment order, including its status.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct FulfillmentOrder {
-    /// The sales channel for the fulfillment order.
+    /// The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`, `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed performance tracking in Seller Central or the ASCS console.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub channel: ::std::option::Option<FulfillmentOrderChannel>,
     /// The destination for the fulfillment order.
@@ -553,7 +553,7 @@ pub struct FulfillmentOrder {
     )]
     pub status_update_time: ::std::option::Option<Timestamp>,
 }
-/// The sales channel for the fulfillment order.
+/// The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`, `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed performance tracking in Seller Central or the ASCS console.
 #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct FulfillmentOrderChannel(::std::string::String);
@@ -573,8 +573,8 @@ impl ::std::str::FromStr for FulfillmentOrderChannel {
     fn from_str(
         value: &str,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if value.chars().count() > 40usize {
-            return Err("longer than 40 characters".into());
+        if value.chars().count() > 50usize {
+            return Err("longer than 50 characters".into());
         }
         Ok(Self(value.to_string()))
     }
@@ -637,7 +637,7 @@ pub struct GetOffersResponse {
 /// The request body schema for `getOrderPreview`.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct GetOrderPreviewRequest {
-    /// The sales channel for the fulfillment request.
+    /// The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`, `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed performance tracking in Seller Central or the ASCS console.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub channel: ::std::option::Option<GetOrderPreviewRequestChannel>,
     /// The destination of the fulfillment.
@@ -669,7 +669,7 @@ pub struct GetOrderPreviewRequest {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub origin: ::std::option::Option<OrderOrigin>,
 }
-/// The sales channel for the fulfillment request.
+/// The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`, `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed performance tracking in Seller Central or the ASCS console.
 #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct GetOrderPreviewRequestChannel(::std::string::String);
@@ -689,8 +689,8 @@ impl ::std::str::FromStr for GetOrderPreviewRequestChannel {
     fn from_str(
         value: &str,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if value.chars().count() > 40usize {
-            return Err("longer than 40 characters".into());
+        if value.chars().count() > 50usize {
+            return Err("longer than 50 characters".into());
         }
         Ok(Self(value.to_string()))
     }
