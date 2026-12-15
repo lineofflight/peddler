@@ -1,0 +1,48 @@
+module Peddler
+  module Notifications
+    module ListingsItemSubmissionStatusChanged
+      class Notification < Data
+        def self.new: (event_time: Time, notification_metadata: Hash[untyped, untyped], notification_type: String, notification_version: String, payload: Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload, payload_version: String) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Notification
+                    | (Time, Hash[untyped, untyped], String, String, Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload, String) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Notification
+        def self.[]: (event_time: Time, notification_metadata: Hash[untyped, untyped], notification_type: String, notification_version: String, payload: Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload, payload_version: String) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Notification
+                   | (Time, Hash[untyped, untyped], String, String, Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload, String) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Notification
+
+        def self.members: () -> [ :event_time, :notification_metadata, :notification_type, :notification_version, :payload, :payload_version ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Notification
+
+        attr_reader event_time: Time
+        attr_reader notification_metadata: Hash[untyped, untyped]
+        attr_reader notification_type: String
+        attr_reader notification_version: String
+        attr_reader payload: Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload
+        attr_reader payload_version: String
+
+        def members: () -> [ :event_time, :notification_metadata, :notification_type, :notification_version, :payload, :payload_version ]
+        def to_h: () -> { event_time: Time, notification_metadata: Hash[untyped, untyped], notification_type: String, notification_version: String, payload: Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload, payload_version: String }
+      end
+
+      class Payload < Data
+        def self.new: (seller_id: String, sku: String, submission_id: String, submission_status: String, ?marketplace_ids: Array[String]?) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload
+                    | (String, String, String, String, Array[String]?) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload
+        def self.[]: (seller_id: String, sku: String, submission_id: String, submission_status: String, ?marketplace_ids: Array[String]?) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload
+                   | (String, String, String, String, Array[String]?) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload
+
+        def self.members: () -> [ :seller_id, :sku, :submission_id, :submission_status, :marketplace_ids ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Payload
+
+        attr_reader marketplace_ids: Array[String]?
+        attr_reader seller_id: String
+        attr_reader sku: String
+        attr_reader submission_id: String
+        attr_reader submission_status: String
+
+        def members: () -> [ :seller_id, :sku, :submission_id, :submission_status, :marketplace_ids ]
+        def to_h: () -> { seller_id: String, sku: String, submission_id: String, submission_status: String, marketplace_ids: Array[String]? }
+      end
+
+      def self.parse: (Hash[String | Symbol, untyped]) -> Peddler::Notifications::ListingsItemSubmissionStatusChanged::Notification
+    end
+  end
+end
