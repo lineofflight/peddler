@@ -58,6 +58,11 @@ All notable changes to this project will be documented in this file. This projec
 - **Added**: Orders 2026-01-01: `promise_calculation_inputs` field on `FulfillmentOrder`; `asin` and `purchase_price` on `AssociatedOrderItem`
 - **Added**: Delivery by Amazon 2022-07-01: `invoices` and `order_invoicing_status` fields on `GetInvoiceStatusResponse`
 - **Added**: Promotions 2025-12-01: `rate_limit` parameter on `get_promotion`
+- **Added**: Orders 2026-01-01: `cancel_order` operation; Amazon Autos fields `pre_fulfillment` on `Order`, `payment_application` and `trade_ins` on `OrderItem`, with new `OrderPreFulfillment`, `PaymentApplication`, `PaymentPreferences`, `Applicant`, `TradeIn`, and related types; `AMAZON_GLOBAL_STORE` program value
+- **Changed**: Fulfillment Outbound 2020-07-01: `seller_return_reason_code` on `ReturnItem` is now optional
+- **Added**: Finances 2024-06-19: new known values for related identifier names (`ADJUSTMENT_EVENT_ID`, `SELLER_REMOVAL_ORDER_ID`, `INVOICE_ID`)
+- **Removed**: Transfers 2024-06-01: `PaymentMethodTypeList` type
+- **Added**: Notifications: `included_issue_count`, `issues`, `issues_coverage`, `locale`, and `total_issue_count` on the Listings Item Issues Change payload
 - **Added**: Action Items 2026-06-01: new API for discovering and dismissing action items surfaced by Amazon (`list_action_items`, `get_action_item`, `dismiss_action_item`)
 - **Added**: Action Plans 2026-06-01: new API for creating and tracking action plans from pre-defined templates (`create_action_plan`, `get_action_plan`, `list_action_plans`)
 - **Added**: Messaging 2026-04-20: new API for managing automated buyer-seller message configurations (`create_automation_configuration`, `list_automation_configurations`, `get_automation_configuration`, `update_automation_configuration`)
