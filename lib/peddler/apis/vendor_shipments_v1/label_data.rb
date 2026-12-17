@@ -7,7 +7,7 @@ require "structure"
 module Peddler
   module APIs
     class VendorShipmentsV1
-      # Label details as part of the transport label response
+      # Label details included in the transport label response.
       LabelData = Structure.new do
         # @return [String] Unique identification of the carrier.
         attribute?(:carrier_code, String, from: "carrierCode")

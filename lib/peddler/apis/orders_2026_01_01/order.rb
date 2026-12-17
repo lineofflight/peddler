@@ -53,15 +53,21 @@ module Peddler
         # @return [OrderPayment] Payment information for the order.
         attribute?(:payment, OrderPayment)
 
+        # @return [OrderPreFulfillment] Information about the pre-fulfillment status of an order in the Amazon Autos
+        #   program. Before fulfillment begins, Amazon asks the seller to confirm whether they intend to fulfill the
+        #   order, and the seller accepts or rejects the request. For orders outside of Amazon Autos, this object isn't
+        #   returned.
+        attribute?(:pre_fulfillment, OrderPreFulfillment, from: "preFulfillment")
+
         # @return [OrderProceeds] Financial information about this order.
         attribute?(:proceeds, OrderProceeds)
 
         # @return [Array<String>] Special programs associated with this order that may affect fulfillment or customer
         #   experience.
         #
-        # **Possible values**: `AMAZON_BAZAAR`, `AMAZON_BUSINESS`, `AMAZON_EASY_SHIP`, `AMAZON_HAUL`,
-        #   `DELIVERY_BY_AMAZON`, `FBM_SHIP_PLUS`, `INVOICE_BY_AMAZON`, `IN_STORE_PICK_UP`, `PREMIUM`, `PREORDER`,
-        #   `PRIME`
+        # **Possible values**: `AMAZON_BAZAAR`, `AMAZON_BUSINESS`, `AMAZON_EASY_SHIP`, `AMAZON_GLOBAL_STORE`,
+        #   `AMAZON_HAUL`, `DELIVERY_BY_AMAZON`, `FBM_SHIP_PLUS`, `INVOICE_BY_AMAZON`, `IN_STORE_PICK_UP`, `PREMIUM`,
+        #   `PREORDER`, `PRIME`
         attribute?(:programs, [String])
 
         # @return [Recipient] Information about the person or location where this order should be delivered.

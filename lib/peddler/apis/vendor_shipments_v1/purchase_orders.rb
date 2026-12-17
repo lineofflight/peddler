@@ -14,8 +14,7 @@ module Peddler
         #   their associated details.
         attribute?(:items, [PurchaseOrderItems])
 
-        # @return [Time] Purchase order numbers involved in this shipment, list all the PO that are involved as part of
-        #   this shipment.
+        # @return [Time] The date the purchase order was placed in ISO 8601 date-time format.
         attribute?(:purchase_order_date, Time, from: "purchaseOrderDate")
 
         # @return [String] Purchase order numbers involved in this shipment, list all the PO that are involved as part

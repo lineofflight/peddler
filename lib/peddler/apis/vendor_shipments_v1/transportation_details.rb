@@ -12,12 +12,12 @@ module Peddler
       TransportationDetails = Structure.new do
         # @return [String] The Bill of Lading (BOL) number is a unique number assigned to each shipment of goods by the
         #   vendor or shipper during the creation of the Bill of Lading. This number must be unique for every shipment
-        #   and cannot be a date/time or single character. The BOL numer is mandatory in Shipment Confirmation message
+        #   and cannot be a date/time or single character. The BOL number is mandatory in Shipment Confirmation message
         #   for FTL and LTL shipments, and must match the paper BOL provided with the shipment. Instead of BOL, an
         #   alternative reference number (like Delivery Note Number) for the shipment can also be sent in this field.
         attribute?(:bill_of_lading_number, String, from: "billOfLadingNumber")
 
-        # @return [CarrierDetails] Indicates the carrier details and their contact informations
+        # @return [CarrierDetails] Indicates the carrier details and their contact information
         attribute?(:carrier_details, CarrierDetails, from: "carrierDetails")
 
         # @return [Time] Estimated Date on which shipment will be delivered from Vendor to Buyer
