@@ -7,7 +7,7 @@ require "structure"
 module Peddler
   module APIs
     class VendorShipmentsV1
-      # The response schema for the GetShipmentLabels operation.
+      # The errors response schema for the `GetShipmentLabels` operation.
       GetShipmentLabels = Structure.new do
         # @return [Array<Error>]
         attribute?(:errors, [Error])

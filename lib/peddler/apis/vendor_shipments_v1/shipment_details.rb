@@ -7,7 +7,7 @@ require "structure"
 module Peddler
   module APIs
     class VendorShipmentsV1
-      # The request schema for the GetShipmentDetails operation.
+      # The request schema for the `GetShipmentDetails` operation.
       ShipmentDetails = Structure.new do
         # @return [Pagination]
         attribute?(:pagination, Pagination)

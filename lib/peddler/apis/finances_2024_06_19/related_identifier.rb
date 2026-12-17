@@ -11,7 +11,8 @@ module Peddler
       RelatedIdentifier = Structure.new do
         # @return [String] An enumerated set of related business identifier names. Known values: `ORDER_ID`,
         #   `SHIPMENT_ID`, `FINANCIAL_EVENT_GROUP_ID`, `REFUND_ID`, `INVOICE_ID`, `DISBURSEMENT_ID`, `TRANSFER_ID`,
-        #   `DEFERRED_TRANSACTION_ID`, `RELEASE_TRANSACTION_ID`, `SETTLEMENT_ID`.
+        #   `DEFERRED_TRANSACTION_ID`, `RELEASE_TRANSACTION_ID`, `SETTLEMENT_ID`, `ADJUSTMENT_EVENT_ID`,
+        #   `SELLER_REMOVAL_ORDER_ID`.
         attribute?(:related_identifier_name, String, from: "relatedIdentifierName")
 
         # @return [String] Corresponding value of `RelatedIdentifierName`.

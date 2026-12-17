@@ -7,7 +7,7 @@ require "structure"
 module Peddler
   module APIs
     class VendorShipmentsV1
-      # Indicates the carrier details and their contact informations
+      # Indicates the carrier details and their contact information.
       CarrierDetails = Structure.new do
         # @return [String] Code that identifies the carrier for the shipment. The Standard Carrier Alpha Code (SCAC) is
         #   a unique two to four letter code used to identify a carrier. Carrier SCAC codes are assigned and maintained

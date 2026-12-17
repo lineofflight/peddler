@@ -95,6 +95,19 @@ module Peddler
         parser = -> { GetOrderResponse }
         get(path, params:, rate_limit:, parser:)
       end
+
+      # Cancels the order you specify. Partial cancellations are not supported.
+      #
+      # @note This operation can make a static sandbox call.
+      # @param order_id [String] An Amazon-defined order identifier.
+      # @param body [Hash] The request body of the `cancelOrder` operation, which includes the reason for the
+      #   cancellation.
+      # @param rate_limit [Float] Requests per second
+      # @return [Peddler::Response] The API response
+      def cancel_order(order_id, body, rate_limit: 1.0)
+        path = "/orders/2026-01-01/orders/#{percent_encode(order_id)}/cancellation"
+        put(path, body:, rate_limit:)
+      end
     end
   end
 end

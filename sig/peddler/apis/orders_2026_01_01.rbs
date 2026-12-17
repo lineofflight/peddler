@@ -37,6 +37,28 @@ module Peddler
         def to_h: () -> { alias_id: String, alias_type: String }
       end
 
+      class Applicant < Data
+        def self.new: (type: String, ?address: Peddler::APIs::Orders20260101::CustomerAddress?, ?email: String?, ?first_name: String?, ?last_name: String?, ?middle_name: String?, ?phone: String?) -> Peddler::APIs::Orders20260101::Applicant
+                    | (String, Peddler::APIs::Orders20260101::CustomerAddress?, String?, String?, String?, String?, String?) -> Peddler::APIs::Orders20260101::Applicant
+        def self.[]: (type: String, ?address: Peddler::APIs::Orders20260101::CustomerAddress?, ?email: String?, ?first_name: String?, ?last_name: String?, ?middle_name: String?, ?phone: String?) -> Peddler::APIs::Orders20260101::Applicant
+                   | (String, Peddler::APIs::Orders20260101::CustomerAddress?, String?, String?, String?, String?, String?) -> Peddler::APIs::Orders20260101::Applicant
+
+        def self.members: () -> [ :type, :address, :email, :first_name, :last_name, :middle_name, :phone ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::Applicant
+
+        attr_reader address: Peddler::APIs::Orders20260101::CustomerAddress?
+        attr_reader email: String?
+        attr_reader first_name: String?
+        attr_reader last_name: String?
+        attr_reader middle_name: String?
+        attr_reader phone: String?
+        attr_reader type: String
+
+        def members: () -> [ :type, :address, :email, :first_name, :last_name, :middle_name, :phone ]
+        def to_h: () -> { type: String, address: Peddler::APIs::Orders20260101::CustomerAddress?, email: String?, first_name: String?, last_name: String?, middle_name: String?, phone: String? }
+      end
+
       class AssociatedOrder < Data
         def self.new: (?association_type: String?, ?order_id: String?) -> Peddler::APIs::Orders20260101::AssociatedOrder
                     | (String?, String?) -> Peddler::APIs::Orders20260101::AssociatedOrder
@@ -108,6 +130,22 @@ module Peddler
 
         def members: () -> [ :buyer_company_name, :buyer_email, :buyer_name, :buyer_purchase_order_number ]
         def to_h: () -> { buyer_company_name: String?, buyer_email: String?, buyer_name: String?, buyer_purchase_order_number: String? }
+      end
+
+      class CancelOrderRequest < Data
+        def self.new: (cancel_reason_code: String) -> Peddler::APIs::Orders20260101::CancelOrderRequest
+                    | (String) -> Peddler::APIs::Orders20260101::CancelOrderRequest
+        def self.[]: (cancel_reason_code: String) -> Peddler::APIs::Orders20260101::CancelOrderRequest
+                   | (String) -> Peddler::APIs::Orders20260101::CancelOrderRequest
+
+        def self.members: () -> [ :cancel_reason_code ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::CancelOrderRequest
+
+        attr_reader cancel_reason_code: String
+
+        def members: () -> [ :cancel_reason_code ]
+        def to_h: () -> { cancel_reason_code: String }
       end
 
       class CustomerAddress < Data
@@ -414,6 +452,23 @@ module Peddler
         def to_h: () -> { packing: Peddler::APIs::Orders20260101::ItemPacking?, picking: Peddler::APIs::Orders20260101::ItemPicking?, quantity_fulfilled: Integer?, quantity_unfulfilled: Integer?, shipping: Peddler::APIs::Orders20260101::ItemShipping? }
       end
 
+      class ItemIdentifier < Data
+        def self.new: (type: String, value: String) -> Peddler::APIs::Orders20260101::ItemIdentifier
+                    | (String, String) -> Peddler::APIs::Orders20260101::ItemIdentifier
+        def self.[]: (type: String, value: String) -> Peddler::APIs::Orders20260101::ItemIdentifier
+                   | (String, String) -> Peddler::APIs::Orders20260101::ItemIdentifier
+
+        def self.members: () -> [ :type, :value ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::ItemIdentifier
+
+        attr_reader type: String
+        attr_reader value: String
+
+        def members: () -> [ :type, :value ]
+        def to_h: () -> { type: String, value: String }
+      end
+
       class ItemInternationalShipping < Data
         def self.new: (?ioss_number: String?) -> Peddler::APIs::Orders20260101::ItemInternationalShipping
                     | (String?) -> Peddler::APIs::Orders20260101::ItemInternationalShipping
@@ -549,25 +604,28 @@ module Peddler
       end
 
       class ItemProduct < Data
-        def self.new: (?asin: String?, ?condition: Peddler::APIs::Orders20260101::ItemCondition?, ?customization: Peddler::APIs::Orders20260101::ItemCustomization?, ?price: Peddler::APIs::Orders20260101::ItemPrice?, ?seller_sku: String?, ?serial_numbers: Array[String]?, ?title: String?) -> Peddler::APIs::Orders20260101::ItemProduct
-                    | (String?, Peddler::APIs::Orders20260101::ItemCondition?, Peddler::APIs::Orders20260101::ItemCustomization?, Peddler::APIs::Orders20260101::ItemPrice?, String?, Array[String]?, String?) -> Peddler::APIs::Orders20260101::ItemProduct
-        def self.[]: (?asin: String?, ?condition: Peddler::APIs::Orders20260101::ItemCondition?, ?customization: Peddler::APIs::Orders20260101::ItemCustomization?, ?price: Peddler::APIs::Orders20260101::ItemPrice?, ?seller_sku: String?, ?serial_numbers: Array[String]?, ?title: String?) -> Peddler::APIs::Orders20260101::ItemProduct
-                   | (String?, Peddler::APIs::Orders20260101::ItemCondition?, Peddler::APIs::Orders20260101::ItemCustomization?, Peddler::APIs::Orders20260101::ItemPrice?, String?, Array[String]?, String?) -> Peddler::APIs::Orders20260101::ItemProduct
+        def self.new: (?asin: String?, ?condition: Peddler::APIs::Orders20260101::ItemCondition?, ?country_of_origin: String?, ?customization: Peddler::APIs::Orders20260101::ItemCustomization?, ?harmonized_system_code: String?, ?item_identifiers: Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, ?price: Peddler::APIs::Orders20260101::ItemPrice?, ?seller_sku: String?, ?serial_numbers: Array[String]?, ?title: String?) -> Peddler::APIs::Orders20260101::ItemProduct
+                    | (String?, Peddler::APIs::Orders20260101::ItemCondition?, String?, Peddler::APIs::Orders20260101::ItemCustomization?, String?, Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, Peddler::APIs::Orders20260101::ItemPrice?, String?, Array[String]?, String?) -> Peddler::APIs::Orders20260101::ItemProduct
+        def self.[]: (?asin: String?, ?condition: Peddler::APIs::Orders20260101::ItemCondition?, ?country_of_origin: String?, ?customization: Peddler::APIs::Orders20260101::ItemCustomization?, ?harmonized_system_code: String?, ?item_identifiers: Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, ?price: Peddler::APIs::Orders20260101::ItemPrice?, ?seller_sku: String?, ?serial_numbers: Array[String]?, ?title: String?) -> Peddler::APIs::Orders20260101::ItemProduct
+                   | (String?, Peddler::APIs::Orders20260101::ItemCondition?, String?, Peddler::APIs::Orders20260101::ItemCustomization?, String?, Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, Peddler::APIs::Orders20260101::ItemPrice?, String?, Array[String]?, String?) -> Peddler::APIs::Orders20260101::ItemProduct
 
-        def self.members: () -> [ :asin, :condition, :customization, :price, :seller_sku, :serial_numbers, :title ]
+        def self.members: () -> [ :asin, :condition, :country_of_origin, :customization, :harmonized_system_code, :item_identifiers, :price, :seller_sku, :serial_numbers, :title ]
 
         def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::ItemProduct
 
         attr_reader asin: String?
         attr_reader condition: Peddler::APIs::Orders20260101::ItemCondition?
+        attr_reader country_of_origin: String?
         attr_reader customization: Peddler::APIs::Orders20260101::ItemCustomization?
+        attr_reader harmonized_system_code: String?
+        attr_reader item_identifiers: Array[Peddler::APIs::Orders20260101::ItemIdentifier]?
         attr_reader price: Peddler::APIs::Orders20260101::ItemPrice?
         attr_reader seller_sku: String?
         attr_reader serial_numbers: Array[String]?
         attr_reader title: String?
 
-        def members: () -> [ :asin, :condition, :customization, :price, :seller_sku, :serial_numbers, :title ]
-        def to_h: () -> { asin: String?, condition: Peddler::APIs::Orders20260101::ItemCondition?, customization: Peddler::APIs::Orders20260101::ItemCustomization?, price: Peddler::APIs::Orders20260101::ItemPrice?, seller_sku: String?, serial_numbers: Array[String]?, title: String? }
+        def members: () -> [ :asin, :condition, :country_of_origin, :customization, :harmonized_system_code, :item_identifiers, :price, :seller_sku, :serial_numbers, :title ]
+        def to_h: () -> { asin: String?, condition: Peddler::APIs::Orders20260101::ItemCondition?, country_of_origin: String?, customization: Peddler::APIs::Orders20260101::ItemCustomization?, harmonized_system_code: String?, item_identifiers: Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, price: Peddler::APIs::Orders20260101::ItemPrice?, seller_sku: String?, serial_numbers: Array[String]?, title: String? }
       end
 
       class ItemPromotion < Data
@@ -770,12 +828,12 @@ module Peddler
       end
 
       class Order < Data
-        def self.new: (created_time: Time, last_updated_time: Time, order_id: String, order_items: Array[Peddler::APIs::Orders20260101::OrderItem], sales_channel: Peddler::APIs::Orders20260101::SalesChannel, ?associated_orders: Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, ?buyer: Peddler::APIs::Orders20260101::Buyer?, ?fulfillment: Peddler::APIs::Orders20260101::OrderFulfillment?, ?fulfillment_orders: Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, ?order_aliases: Array[Peddler::APIs::Orders20260101::Alias]?, ?packages: Array[Peddler::APIs::Orders20260101::OrderPackage]?, ?payment: Peddler::APIs::Orders20260101::OrderPayment?, ?proceeds: Peddler::APIs::Orders20260101::OrderProceeds?, ?programs: Array[String]?, ?recipient: Peddler::APIs::Orders20260101::Recipient?, ?tax: Peddler::APIs::Orders20260101::OrderTax?) -> Peddler::APIs::Orders20260101::Order
-                    | (Time, Time, String, Array[Peddler::APIs::Orders20260101::OrderItem], Peddler::APIs::Orders20260101::SalesChannel, Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, Peddler::APIs::Orders20260101::Buyer?, Peddler::APIs::Orders20260101::OrderFulfillment?, Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, Array[Peddler::APIs::Orders20260101::Alias]?, Array[Peddler::APIs::Orders20260101::OrderPackage]?, Peddler::APIs::Orders20260101::OrderPayment?, Peddler::APIs::Orders20260101::OrderProceeds?, Array[String]?, Peddler::APIs::Orders20260101::Recipient?, Peddler::APIs::Orders20260101::OrderTax?) -> Peddler::APIs::Orders20260101::Order
-        def self.[]: (created_time: Time, last_updated_time: Time, order_id: String, order_items: Array[Peddler::APIs::Orders20260101::OrderItem], sales_channel: Peddler::APIs::Orders20260101::SalesChannel, ?associated_orders: Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, ?buyer: Peddler::APIs::Orders20260101::Buyer?, ?fulfillment: Peddler::APIs::Orders20260101::OrderFulfillment?, ?fulfillment_orders: Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, ?order_aliases: Array[Peddler::APIs::Orders20260101::Alias]?, ?packages: Array[Peddler::APIs::Orders20260101::OrderPackage]?, ?payment: Peddler::APIs::Orders20260101::OrderPayment?, ?proceeds: Peddler::APIs::Orders20260101::OrderProceeds?, ?programs: Array[String]?, ?recipient: Peddler::APIs::Orders20260101::Recipient?, ?tax: Peddler::APIs::Orders20260101::OrderTax?) -> Peddler::APIs::Orders20260101::Order
-                   | (Time, Time, String, Array[Peddler::APIs::Orders20260101::OrderItem], Peddler::APIs::Orders20260101::SalesChannel, Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, Peddler::APIs::Orders20260101::Buyer?, Peddler::APIs::Orders20260101::OrderFulfillment?, Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, Array[Peddler::APIs::Orders20260101::Alias]?, Array[Peddler::APIs::Orders20260101::OrderPackage]?, Peddler::APIs::Orders20260101::OrderPayment?, Peddler::APIs::Orders20260101::OrderProceeds?, Array[String]?, Peddler::APIs::Orders20260101::Recipient?, Peddler::APIs::Orders20260101::OrderTax?) -> Peddler::APIs::Orders20260101::Order
+        def self.new: (created_time: Time, last_updated_time: Time, order_id: String, order_items: Array[Peddler::APIs::Orders20260101::OrderItem], sales_channel: Peddler::APIs::Orders20260101::SalesChannel, ?associated_orders: Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, ?buyer: Peddler::APIs::Orders20260101::Buyer?, ?fulfillment: Peddler::APIs::Orders20260101::OrderFulfillment?, ?fulfillment_orders: Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, ?order_aliases: Array[Peddler::APIs::Orders20260101::Alias]?, ?packages: Array[Peddler::APIs::Orders20260101::OrderPackage]?, ?payment: Peddler::APIs::Orders20260101::OrderPayment?, ?pre_fulfillment: Peddler::APIs::Orders20260101::OrderPreFulfillment?, ?proceeds: Peddler::APIs::Orders20260101::OrderProceeds?, ?programs: Array[String]?, ?recipient: Peddler::APIs::Orders20260101::Recipient?, ?tax: Peddler::APIs::Orders20260101::OrderTax?) -> Peddler::APIs::Orders20260101::Order
+                    | (Time, Time, String, Array[Peddler::APIs::Orders20260101::OrderItem], Peddler::APIs::Orders20260101::SalesChannel, Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, Peddler::APIs::Orders20260101::Buyer?, Peddler::APIs::Orders20260101::OrderFulfillment?, Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, Array[Peddler::APIs::Orders20260101::Alias]?, Array[Peddler::APIs::Orders20260101::OrderPackage]?, Peddler::APIs::Orders20260101::OrderPayment?, Peddler::APIs::Orders20260101::OrderPreFulfillment?, Peddler::APIs::Orders20260101::OrderProceeds?, Array[String]?, Peddler::APIs::Orders20260101::Recipient?, Peddler::APIs::Orders20260101::OrderTax?) -> Peddler::APIs::Orders20260101::Order
+        def self.[]: (created_time: Time, last_updated_time: Time, order_id: String, order_items: Array[Peddler::APIs::Orders20260101::OrderItem], sales_channel: Peddler::APIs::Orders20260101::SalesChannel, ?associated_orders: Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, ?buyer: Peddler::APIs::Orders20260101::Buyer?, ?fulfillment: Peddler::APIs::Orders20260101::OrderFulfillment?, ?fulfillment_orders: Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, ?order_aliases: Array[Peddler::APIs::Orders20260101::Alias]?, ?packages: Array[Peddler::APIs::Orders20260101::OrderPackage]?, ?payment: Peddler::APIs::Orders20260101::OrderPayment?, ?pre_fulfillment: Peddler::APIs::Orders20260101::OrderPreFulfillment?, ?proceeds: Peddler::APIs::Orders20260101::OrderProceeds?, ?programs: Array[String]?, ?recipient: Peddler::APIs::Orders20260101::Recipient?, ?tax: Peddler::APIs::Orders20260101::OrderTax?) -> Peddler::APIs::Orders20260101::Order
+                   | (Time, Time, String, Array[Peddler::APIs::Orders20260101::OrderItem], Peddler::APIs::Orders20260101::SalesChannel, Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, Peddler::APIs::Orders20260101::Buyer?, Peddler::APIs::Orders20260101::OrderFulfillment?, Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, Array[Peddler::APIs::Orders20260101::Alias]?, Array[Peddler::APIs::Orders20260101::OrderPackage]?, Peddler::APIs::Orders20260101::OrderPayment?, Peddler::APIs::Orders20260101::OrderPreFulfillment?, Peddler::APIs::Orders20260101::OrderProceeds?, Array[String]?, Peddler::APIs::Orders20260101::Recipient?, Peddler::APIs::Orders20260101::OrderTax?) -> Peddler::APIs::Orders20260101::Order
 
-        def self.members: () -> [ :created_time, :last_updated_time, :order_id, :order_items, :sales_channel, :associated_orders, :buyer, :fulfillment, :fulfillment_orders, :order_aliases, :packages, :payment, :proceeds, :programs, :recipient, :tax ]
+        def self.members: () -> [ :created_time, :last_updated_time, :order_id, :order_items, :sales_channel, :associated_orders, :buyer, :fulfillment, :fulfillment_orders, :order_aliases, :packages, :payment, :pre_fulfillment, :proceeds, :programs, :recipient, :tax ]
 
         def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::Order
 
@@ -790,14 +848,15 @@ module Peddler
         attr_reader order_items: Array[Peddler::APIs::Orders20260101::OrderItem]
         attr_reader packages: Array[Peddler::APIs::Orders20260101::OrderPackage]?
         attr_reader payment: Peddler::APIs::Orders20260101::OrderPayment?
+        attr_reader pre_fulfillment: Peddler::APIs::Orders20260101::OrderPreFulfillment?
         attr_reader proceeds: Peddler::APIs::Orders20260101::OrderProceeds?
         attr_reader programs: Array[String]?
         attr_reader recipient: Peddler::APIs::Orders20260101::Recipient?
         attr_reader sales_channel: Peddler::APIs::Orders20260101::SalesChannel
         attr_reader tax: Peddler::APIs::Orders20260101::OrderTax?
 
-        def members: () -> [ :created_time, :last_updated_time, :order_id, :order_items, :sales_channel, :associated_orders, :buyer, :fulfillment, :fulfillment_orders, :order_aliases, :packages, :payment, :proceeds, :programs, :recipient, :tax ]
-        def to_h: () -> { created_time: Time, last_updated_time: Time, order_id: String, order_items: Array[Peddler::APIs::Orders20260101::OrderItem], sales_channel: Peddler::APIs::Orders20260101::SalesChannel, associated_orders: Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, buyer: Peddler::APIs::Orders20260101::Buyer?, fulfillment: Peddler::APIs::Orders20260101::OrderFulfillment?, fulfillment_orders: Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, order_aliases: Array[Peddler::APIs::Orders20260101::Alias]?, packages: Array[Peddler::APIs::Orders20260101::OrderPackage]?, payment: Peddler::APIs::Orders20260101::OrderPayment?, proceeds: Peddler::APIs::Orders20260101::OrderProceeds?, programs: Array[String]?, recipient: Peddler::APIs::Orders20260101::Recipient?, tax: Peddler::APIs::Orders20260101::OrderTax? }
+        def members: () -> [ :created_time, :last_updated_time, :order_id, :order_items, :sales_channel, :associated_orders, :buyer, :fulfillment, :fulfillment_orders, :order_aliases, :packages, :payment, :pre_fulfillment, :proceeds, :programs, :recipient, :tax ]
+        def to_h: () -> { created_time: Time, last_updated_time: Time, order_id: String, order_items: Array[Peddler::APIs::Orders20260101::OrderItem], sales_channel: Peddler::APIs::Orders20260101::SalesChannel, associated_orders: Array[Peddler::APIs::Orders20260101::AssociatedOrder]?, buyer: Peddler::APIs::Orders20260101::Buyer?, fulfillment: Peddler::APIs::Orders20260101::OrderFulfillment?, fulfillment_orders: Array[Peddler::APIs::Orders20260101::FulfillmentOrder]?, order_aliases: Array[Peddler::APIs::Orders20260101::Alias]?, packages: Array[Peddler::APIs::Orders20260101::OrderPackage]?, payment: Peddler::APIs::Orders20260101::OrderPayment?, pre_fulfillment: Peddler::APIs::Orders20260101::OrderPreFulfillment?, proceeds: Peddler::APIs::Orders20260101::OrderProceeds?, programs: Array[String]?, recipient: Peddler::APIs::Orders20260101::Recipient?, tax: Peddler::APIs::Orders20260101::OrderTax? }
       end
 
       class OrderFulfillment < Data
@@ -823,12 +882,12 @@ module Peddler
       end
 
       class OrderItem < Data
-        def self.new: (order_item_id: String, product: Peddler::APIs::Orders20260101::ItemProduct, quantity_ordered: Integer, ?associated_order_items: Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, ?cancellation: Peddler::APIs::Orders20260101::ItemCancellation?, ?expense: Peddler::APIs::Orders20260101::ItemExpense?, ?fulfillment: Peddler::APIs::Orders20260101::ItemFulfillment?, ?measurement: Peddler::APIs::Orders20260101::Measurement?, ?proceeds: Peddler::APIs::Orders20260101::ItemProceeds?, ?programs: Array[String]?, ?promotion: Peddler::APIs::Orders20260101::ItemPromotion?, ?tax: Peddler::APIs::Orders20260101::ItemTax?) -> Peddler::APIs::Orders20260101::OrderItem
-                    | (String, Peddler::APIs::Orders20260101::ItemProduct, Integer, Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, Peddler::APIs::Orders20260101::ItemCancellation?, Peddler::APIs::Orders20260101::ItemExpense?, Peddler::APIs::Orders20260101::ItemFulfillment?, Peddler::APIs::Orders20260101::Measurement?, Peddler::APIs::Orders20260101::ItemProceeds?, Array[String]?, Peddler::APIs::Orders20260101::ItemPromotion?, Peddler::APIs::Orders20260101::ItemTax?) -> Peddler::APIs::Orders20260101::OrderItem
-        def self.[]: (order_item_id: String, product: Peddler::APIs::Orders20260101::ItemProduct, quantity_ordered: Integer, ?associated_order_items: Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, ?cancellation: Peddler::APIs::Orders20260101::ItemCancellation?, ?expense: Peddler::APIs::Orders20260101::ItemExpense?, ?fulfillment: Peddler::APIs::Orders20260101::ItemFulfillment?, ?measurement: Peddler::APIs::Orders20260101::Measurement?, ?proceeds: Peddler::APIs::Orders20260101::ItemProceeds?, ?programs: Array[String]?, ?promotion: Peddler::APIs::Orders20260101::ItemPromotion?, ?tax: Peddler::APIs::Orders20260101::ItemTax?) -> Peddler::APIs::Orders20260101::OrderItem
-                   | (String, Peddler::APIs::Orders20260101::ItemProduct, Integer, Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, Peddler::APIs::Orders20260101::ItemCancellation?, Peddler::APIs::Orders20260101::ItemExpense?, Peddler::APIs::Orders20260101::ItemFulfillment?, Peddler::APIs::Orders20260101::Measurement?, Peddler::APIs::Orders20260101::ItemProceeds?, Array[String]?, Peddler::APIs::Orders20260101::ItemPromotion?, Peddler::APIs::Orders20260101::ItemTax?) -> Peddler::APIs::Orders20260101::OrderItem
+        def self.new: (order_item_id: String, product: Peddler::APIs::Orders20260101::ItemProduct, quantity_ordered: Integer, ?associated_order_items: Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, ?cancellation: Peddler::APIs::Orders20260101::ItemCancellation?, ?expense: Peddler::APIs::Orders20260101::ItemExpense?, ?fulfillment: Peddler::APIs::Orders20260101::ItemFulfillment?, ?measurement: Peddler::APIs::Orders20260101::Measurement?, ?payment_application: Peddler::APIs::Orders20260101::PaymentApplication?, ?proceeds: Peddler::APIs::Orders20260101::ItemProceeds?, ?programs: Array[String]?, ?promotion: Peddler::APIs::Orders20260101::ItemPromotion?, ?tax: Peddler::APIs::Orders20260101::ItemTax?, ?trade_ins: Array[Peddler::APIs::Orders20260101::TradeIn]?) -> Peddler::APIs::Orders20260101::OrderItem
+                    | (String, Peddler::APIs::Orders20260101::ItemProduct, Integer, Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, Peddler::APIs::Orders20260101::ItemCancellation?, Peddler::APIs::Orders20260101::ItemExpense?, Peddler::APIs::Orders20260101::ItemFulfillment?, Peddler::APIs::Orders20260101::Measurement?, Peddler::APIs::Orders20260101::PaymentApplication?, Peddler::APIs::Orders20260101::ItemProceeds?, Array[String]?, Peddler::APIs::Orders20260101::ItemPromotion?, Peddler::APIs::Orders20260101::ItemTax?, Array[Peddler::APIs::Orders20260101::TradeIn]?) -> Peddler::APIs::Orders20260101::OrderItem
+        def self.[]: (order_item_id: String, product: Peddler::APIs::Orders20260101::ItemProduct, quantity_ordered: Integer, ?associated_order_items: Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, ?cancellation: Peddler::APIs::Orders20260101::ItemCancellation?, ?expense: Peddler::APIs::Orders20260101::ItemExpense?, ?fulfillment: Peddler::APIs::Orders20260101::ItemFulfillment?, ?measurement: Peddler::APIs::Orders20260101::Measurement?, ?payment_application: Peddler::APIs::Orders20260101::PaymentApplication?, ?proceeds: Peddler::APIs::Orders20260101::ItemProceeds?, ?programs: Array[String]?, ?promotion: Peddler::APIs::Orders20260101::ItemPromotion?, ?tax: Peddler::APIs::Orders20260101::ItemTax?, ?trade_ins: Array[Peddler::APIs::Orders20260101::TradeIn]?) -> Peddler::APIs::Orders20260101::OrderItem
+                   | (String, Peddler::APIs::Orders20260101::ItemProduct, Integer, Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, Peddler::APIs::Orders20260101::ItemCancellation?, Peddler::APIs::Orders20260101::ItemExpense?, Peddler::APIs::Orders20260101::ItemFulfillment?, Peddler::APIs::Orders20260101::Measurement?, Peddler::APIs::Orders20260101::PaymentApplication?, Peddler::APIs::Orders20260101::ItemProceeds?, Array[String]?, Peddler::APIs::Orders20260101::ItemPromotion?, Peddler::APIs::Orders20260101::ItemTax?, Array[Peddler::APIs::Orders20260101::TradeIn]?) -> Peddler::APIs::Orders20260101::OrderItem
 
-        def self.members: () -> [ :order_item_id, :product, :quantity_ordered, :associated_order_items, :cancellation, :expense, :fulfillment, :measurement, :proceeds, :programs, :promotion, :tax ]
+        def self.members: () -> [ :order_item_id, :product, :quantity_ordered, :associated_order_items, :cancellation, :expense, :fulfillment, :measurement, :payment_application, :proceeds, :programs, :promotion, :tax, :trade_ins ]
 
         def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::OrderItem
 
@@ -838,15 +897,17 @@ module Peddler
         attr_reader fulfillment: Peddler::APIs::Orders20260101::ItemFulfillment?
         attr_reader measurement: Peddler::APIs::Orders20260101::Measurement?
         attr_reader order_item_id: String
+        attr_reader payment_application: Peddler::APIs::Orders20260101::PaymentApplication?
         attr_reader proceeds: Peddler::APIs::Orders20260101::ItemProceeds?
         attr_reader product: Peddler::APIs::Orders20260101::ItemProduct
         attr_reader programs: Array[String]?
         attr_reader promotion: Peddler::APIs::Orders20260101::ItemPromotion?
         attr_reader quantity_ordered: Integer
         attr_reader tax: Peddler::APIs::Orders20260101::ItemTax?
+        attr_reader trade_ins: Array[Peddler::APIs::Orders20260101::TradeIn]?
 
-        def members: () -> [ :order_item_id, :product, :quantity_ordered, :associated_order_items, :cancellation, :expense, :fulfillment, :measurement, :proceeds, :programs, :promotion, :tax ]
-        def to_h: () -> { order_item_id: String, product: Peddler::APIs::Orders20260101::ItemProduct, quantity_ordered: Integer, associated_order_items: Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, cancellation: Peddler::APIs::Orders20260101::ItemCancellation?, expense: Peddler::APIs::Orders20260101::ItemExpense?, fulfillment: Peddler::APIs::Orders20260101::ItemFulfillment?, measurement: Peddler::APIs::Orders20260101::Measurement?, proceeds: Peddler::APIs::Orders20260101::ItemProceeds?, programs: Array[String]?, promotion: Peddler::APIs::Orders20260101::ItemPromotion?, tax: Peddler::APIs::Orders20260101::ItemTax? }
+        def members: () -> [ :order_item_id, :product, :quantity_ordered, :associated_order_items, :cancellation, :expense, :fulfillment, :measurement, :payment_application, :proceeds, :programs, :promotion, :tax, :trade_ins ]
+        def to_h: () -> { order_item_id: String, product: Peddler::APIs::Orders20260101::ItemProduct, quantity_ordered: Integer, associated_order_items: Array[Peddler::APIs::Orders20260101::AssociatedOrderItem]?, cancellation: Peddler::APIs::Orders20260101::ItemCancellation?, expense: Peddler::APIs::Orders20260101::ItemExpense?, fulfillment: Peddler::APIs::Orders20260101::ItemFulfillment?, measurement: Peddler::APIs::Orders20260101::Measurement?, payment_application: Peddler::APIs::Orders20260101::PaymentApplication?, proceeds: Peddler::APIs::Orders20260101::ItemProceeds?, programs: Array[String]?, promotion: Peddler::APIs::Orders20260101::ItemPromotion?, tax: Peddler::APIs::Orders20260101::ItemTax?, trade_ins: Array[Peddler::APIs::Orders20260101::TradeIn]? }
       end
 
       class OrderPackage < Data
@@ -887,6 +948,22 @@ module Peddler
 
         def members: () -> [ :payment_executions ]
         def to_h: () -> { payment_executions: Array[Peddler::APIs::Orders20260101::PaymentExecution]? }
+      end
+
+      class OrderPreFulfillment < Data
+        def self.new: (pre_fulfillment_status: String) -> Peddler::APIs::Orders20260101::OrderPreFulfillment
+                    | (String) -> Peddler::APIs::Orders20260101::OrderPreFulfillment
+        def self.[]: (pre_fulfillment_status: String) -> Peddler::APIs::Orders20260101::OrderPreFulfillment
+                   | (String) -> Peddler::APIs::Orders20260101::OrderPreFulfillment
+
+        def self.members: () -> [ :pre_fulfillment_status ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::OrderPreFulfillment
+
+        attr_reader pre_fulfillment_status: String
+
+        def members: () -> [ :pre_fulfillment_status ]
+        def to_h: () -> { pre_fulfillment_status: String }
       end
 
       class OrderProceeds < Data
@@ -1030,6 +1107,23 @@ module Peddler
         def to_h: () -> { next_token: String? }
       end
 
+      class PaymentApplication < Data
+        def self.new: (?applicants: Array[Peddler::APIs::Orders20260101::Applicant]?, ?payment_preferences: Peddler::APIs::Orders20260101::PaymentPreferences?) -> Peddler::APIs::Orders20260101::PaymentApplication
+                    | (Array[Peddler::APIs::Orders20260101::Applicant]?, Peddler::APIs::Orders20260101::PaymentPreferences?) -> Peddler::APIs::Orders20260101::PaymentApplication
+        def self.[]: (?applicants: Array[Peddler::APIs::Orders20260101::Applicant]?, ?payment_preferences: Peddler::APIs::Orders20260101::PaymentPreferences?) -> Peddler::APIs::Orders20260101::PaymentApplication
+                   | (Array[Peddler::APIs::Orders20260101::Applicant]?, Peddler::APIs::Orders20260101::PaymentPreferences?) -> Peddler::APIs::Orders20260101::PaymentApplication
+
+        def self.members: () -> [ :applicants, :payment_preferences ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::PaymentApplication
+
+        attr_reader applicants: Array[Peddler::APIs::Orders20260101::Applicant]?
+        attr_reader payment_preferences: Peddler::APIs::Orders20260101::PaymentPreferences?
+
+        def members: () -> [ :applicants, :payment_preferences ]
+        def to_h: () -> { applicants: Array[Peddler::APIs::Orders20260101::Applicant]?, payment_preferences: Peddler::APIs::Orders20260101::PaymentPreferences? }
+      end
+
       class PaymentExecution < Data
         def self.new: (?acquirer_id: String?, ?authorization_code: String?, ?card_brand: String?, ?payment_amount: Peddler::Money?, ?payment_method: String?) -> Peddler::APIs::Orders20260101::PaymentExecution
                     | (String?, String?, String?, Peddler::Money?, String?) -> Peddler::APIs::Orders20260101::PaymentExecution
@@ -1048,6 +1142,35 @@ module Peddler
 
         def members: () -> [ :acquirer_id, :authorization_code, :card_brand, :payment_amount, :payment_method ]
         def to_h: () -> { acquirer_id: String?, authorization_code: String?, card_brand: String?, payment_amount: Peddler::Money?, payment_method: String? }
+      end
+
+      class PaymentPreferences < Data
+        def self.new: (payment_type: String, ?annual_allowed_usage: Peddler::APIs::Orders20260101::UsageMeasurement?, ?customer_annual_percent_rate: String?, ?end_of_term_value: Peddler::Money?, ?excess_usage_rate: Peddler::Money?, ?finance_amount: Peddler::Money?, ?finance_duration: Integer?, ?financing_fee_amount: Peddler::Money?, ?initial_payment_amount: Peddler::Money?, ?lender_code: String?, ?monthly_payment_amount: Peddler::Money?, ?representative_annual_percent_rate: String?, ?total_finance_cost: Peddler::Money?, ?total_payable_amount: Peddler::Money?) -> Peddler::APIs::Orders20260101::PaymentPreferences
+                    | (String, Peddler::APIs::Orders20260101::UsageMeasurement?, String?, Peddler::Money?, Peddler::Money?, Peddler::Money?, Integer?, Peddler::Money?, Peddler::Money?, String?, Peddler::Money?, String?, Peddler::Money?, Peddler::Money?) -> Peddler::APIs::Orders20260101::PaymentPreferences
+        def self.[]: (payment_type: String, ?annual_allowed_usage: Peddler::APIs::Orders20260101::UsageMeasurement?, ?customer_annual_percent_rate: String?, ?end_of_term_value: Peddler::Money?, ?excess_usage_rate: Peddler::Money?, ?finance_amount: Peddler::Money?, ?finance_duration: Integer?, ?financing_fee_amount: Peddler::Money?, ?initial_payment_amount: Peddler::Money?, ?lender_code: String?, ?monthly_payment_amount: Peddler::Money?, ?representative_annual_percent_rate: String?, ?total_finance_cost: Peddler::Money?, ?total_payable_amount: Peddler::Money?) -> Peddler::APIs::Orders20260101::PaymentPreferences
+                   | (String, Peddler::APIs::Orders20260101::UsageMeasurement?, String?, Peddler::Money?, Peddler::Money?, Peddler::Money?, Integer?, Peddler::Money?, Peddler::Money?, String?, Peddler::Money?, String?, Peddler::Money?, Peddler::Money?) -> Peddler::APIs::Orders20260101::PaymentPreferences
+
+        def self.members: () -> [ :payment_type, :annual_allowed_usage, :customer_annual_percent_rate, :end_of_term_value, :excess_usage_rate, :finance_amount, :finance_duration, :financing_fee_amount, :initial_payment_amount, :lender_code, :monthly_payment_amount, :representative_annual_percent_rate, :total_finance_cost, :total_payable_amount ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::PaymentPreferences
+
+        attr_reader annual_allowed_usage: Peddler::APIs::Orders20260101::UsageMeasurement?
+        attr_reader customer_annual_percent_rate: String?
+        attr_reader end_of_term_value: Peddler::Money?
+        attr_reader excess_usage_rate: Peddler::Money?
+        attr_reader finance_amount: Peddler::Money?
+        attr_reader finance_duration: Integer?
+        attr_reader financing_fee_amount: Peddler::Money?
+        attr_reader initial_payment_amount: Peddler::Money?
+        attr_reader lender_code: String?
+        attr_reader monthly_payment_amount: Peddler::Money?
+        attr_reader payment_type: String
+        attr_reader representative_annual_percent_rate: String?
+        attr_reader total_finance_cost: Peddler::Money?
+        attr_reader total_payable_amount: Peddler::Money?
+
+        def members: () -> [ :payment_type, :annual_allowed_usage, :customer_annual_percent_rate, :end_of_term_value, :excess_usage_rate, :finance_amount, :finance_duration, :financing_fee_amount, :initial_payment_amount, :lender_code, :monthly_payment_amount, :representative_annual_percent_rate, :total_finance_cost, :total_payable_amount ]
+        def to_h: () -> { payment_type: String, annual_allowed_usage: Peddler::APIs::Orders20260101::UsageMeasurement?, customer_annual_percent_rate: String?, end_of_term_value: Peddler::Money?, excess_usage_rate: Peddler::Money?, finance_amount: Peddler::Money?, finance_duration: Integer?, financing_fee_amount: Peddler::Money?, initial_payment_amount: Peddler::Money?, lender_code: String?, monthly_payment_amount: Peddler::Money?, representative_annual_percent_rate: String?, total_finance_cost: Peddler::Money?, total_payable_amount: Peddler::Money? }
       end
 
       class PointsGranted < Data
@@ -1204,6 +1327,79 @@ module Peddler
         def to_h: () -> { end_time: Peddler::APIs::Orders20260101::HourMinute?, start_time: Peddler::APIs::Orders20260101::HourMinute? }
       end
 
+      class TradeIn < Data
+        def self.new: (?condition: Peddler::APIs::Orders20260101::TradeInCondition?, ?product: Peddler::APIs::Orders20260101::TradeInProduct?, ?valuation: Peddler::APIs::Orders20260101::TradeInValuation?) -> Peddler::APIs::Orders20260101::TradeIn
+                    | (Peddler::APIs::Orders20260101::TradeInCondition?, Peddler::APIs::Orders20260101::TradeInProduct?, Peddler::APIs::Orders20260101::TradeInValuation?) -> Peddler::APIs::Orders20260101::TradeIn
+        def self.[]: (?condition: Peddler::APIs::Orders20260101::TradeInCondition?, ?product: Peddler::APIs::Orders20260101::TradeInProduct?, ?valuation: Peddler::APIs::Orders20260101::TradeInValuation?) -> Peddler::APIs::Orders20260101::TradeIn
+                   | (Peddler::APIs::Orders20260101::TradeInCondition?, Peddler::APIs::Orders20260101::TradeInProduct?, Peddler::APIs::Orders20260101::TradeInValuation?) -> Peddler::APIs::Orders20260101::TradeIn
+
+        def self.members: () -> [ :condition, :product, :valuation ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::TradeIn
+
+        attr_reader condition: Peddler::APIs::Orders20260101::TradeInCondition?
+        attr_reader product: Peddler::APIs::Orders20260101::TradeInProduct?
+        attr_reader valuation: Peddler::APIs::Orders20260101::TradeInValuation?
+
+        def members: () -> [ :condition, :product, :valuation ]
+        def to_h: () -> { condition: Peddler::APIs::Orders20260101::TradeInCondition?, product: Peddler::APIs::Orders20260101::TradeInProduct?, valuation: Peddler::APIs::Orders20260101::TradeInValuation? }
+      end
+
+      class TradeInCondition < Data
+        def self.new: (?usage_readings: Array[Peddler::APIs::Orders20260101::UsageReading]?) -> Peddler::APIs::Orders20260101::TradeInCondition
+                    | (Array[Peddler::APIs::Orders20260101::UsageReading]?) -> Peddler::APIs::Orders20260101::TradeInCondition
+        def self.[]: (?usage_readings: Array[Peddler::APIs::Orders20260101::UsageReading]?) -> Peddler::APIs::Orders20260101::TradeInCondition
+                   | (Array[Peddler::APIs::Orders20260101::UsageReading]?) -> Peddler::APIs::Orders20260101::TradeInCondition
+
+        def self.members: () -> [ :usage_readings ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::TradeInCondition
+
+        attr_reader usage_readings: Array[Peddler::APIs::Orders20260101::UsageReading]?
+
+        def members: () -> [ :usage_readings ]
+        def to_h: () -> { usage_readings: Array[Peddler::APIs::Orders20260101::UsageReading]? }
+      end
+
+      class TradeInProduct < Data
+        def self.new: (?brand: String?, ?item_identifiers: Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, ?model_name: String?, ?model_variant: String?, ?model_year: String?) -> Peddler::APIs::Orders20260101::TradeInProduct
+                    | (String?, Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, String?, String?, String?) -> Peddler::APIs::Orders20260101::TradeInProduct
+        def self.[]: (?brand: String?, ?item_identifiers: Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, ?model_name: String?, ?model_variant: String?, ?model_year: String?) -> Peddler::APIs::Orders20260101::TradeInProduct
+                   | (String?, Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, String?, String?, String?) -> Peddler::APIs::Orders20260101::TradeInProduct
+
+        def self.members: () -> [ :brand, :item_identifiers, :model_name, :model_variant, :model_year ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::TradeInProduct
+
+        attr_reader brand: String?
+        attr_reader item_identifiers: Array[Peddler::APIs::Orders20260101::ItemIdentifier]?
+        attr_reader model_name: String?
+        attr_reader model_variant: String?
+        attr_reader model_year: String?
+
+        def members: () -> [ :brand, :item_identifiers, :model_name, :model_variant, :model_year ]
+        def to_h: () -> { brand: String?, item_identifiers: Array[Peddler::APIs::Orders20260101::ItemIdentifier]?, model_name: String?, model_variant: String?, model_year: String? }
+      end
+
+      class TradeInValuation < Data
+        def self.new: (?lienholder_name: String?, ?loan_payoff_amount: Peddler::Money?, ?valuation_amount: Peddler::Money?, ?valuation_url: String?) -> Peddler::APIs::Orders20260101::TradeInValuation
+                    | (String?, Peddler::Money?, Peddler::Money?, String?) -> Peddler::APIs::Orders20260101::TradeInValuation
+        def self.[]: (?lienholder_name: String?, ?loan_payoff_amount: Peddler::Money?, ?valuation_amount: Peddler::Money?, ?valuation_url: String?) -> Peddler::APIs::Orders20260101::TradeInValuation
+                   | (String?, Peddler::Money?, Peddler::Money?, String?) -> Peddler::APIs::Orders20260101::TradeInValuation
+
+        def self.members: () -> [ :lienholder_name, :loan_payoff_amount, :valuation_amount, :valuation_url ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::TradeInValuation
+
+        attr_reader lienholder_name: String?
+        attr_reader loan_payoff_amount: Peddler::Money?
+        attr_reader valuation_amount: Peddler::Money?
+        attr_reader valuation_url: String?
+
+        def members: () -> [ :lienholder_name, :loan_payoff_amount, :valuation_amount, :valuation_url ]
+        def to_h: () -> { lienholder_name: String?, loan_payoff_amount: Peddler::Money?, valuation_amount: Peddler::Money?, valuation_url: String? }
+      end
+
       class TransitTimeInput < Data
         def self.new: (?data_source: String?, ?details: Peddler::APIs::Orders20260101::TransitTimeInputDetails?) -> Peddler::APIs::Orders20260101::TransitTimeInput
                     | (String?, Peddler::APIs::Orders20260101::TransitTimeInputDetails?) -> Peddler::APIs::Orders20260101::TransitTimeInput
@@ -1238,6 +1434,41 @@ module Peddler
         def to_h: () -> { carrier: String?, shipping_service: String? }
       end
 
+      class UsageMeasurement < Data
+        def self.new: (unit: String, value: Float) -> Peddler::APIs::Orders20260101::UsageMeasurement
+                    | (String, Float) -> Peddler::APIs::Orders20260101::UsageMeasurement
+        def self.[]: (unit: String, value: Float) -> Peddler::APIs::Orders20260101::UsageMeasurement
+                   | (String, Float) -> Peddler::APIs::Orders20260101::UsageMeasurement
+
+        def self.members: () -> [ :unit, :value ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::UsageMeasurement
+
+        attr_reader unit: String
+        attr_reader value: Float
+
+        def members: () -> [ :unit, :value ]
+        def to_h: () -> { unit: String, value: Float }
+      end
+
+      class UsageReading < Data
+        def self.new: (measurement: Peddler::APIs::Orders20260101::UsageMeasurement, type: String) -> Peddler::APIs::Orders20260101::UsageReading
+                    | (Peddler::APIs::Orders20260101::UsageMeasurement, String) -> Peddler::APIs::Orders20260101::UsageReading
+        def self.[]: (measurement: Peddler::APIs::Orders20260101::UsageMeasurement, type: String) -> Peddler::APIs::Orders20260101::UsageReading
+                   | (Peddler::APIs::Orders20260101::UsageMeasurement, String) -> Peddler::APIs::Orders20260101::UsageReading
+
+        def self.members: () -> [ :measurement, :type ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Orders20260101::UsageReading
+
+        attr_reader measurement: Peddler::APIs::Orders20260101::UsageMeasurement
+        attr_reader type: String
+
+        def members: () -> [ :measurement, :type ]
+        def to_h: () -> { measurement: Peddler::APIs::Orders20260101::UsageMeasurement, type: String }
+      end
+
+      def cancel_order: (String, Hash[untyped, untyped], ?rate_limit: Float) -> Peddler::Response
       def get_order: (String, ?included_data: Array[String]?, ?rate_limit: Float) -> Peddler::Response
       def search_orders: (?created_after: String?, ?created_before: String?, ?last_updated_after: String?, ?last_updated_before: String?, ?fulfillment_statuses: Array[String]?, ?marketplace_ids: Array[String]?, ?fulfilled_by: Array[String]?, ?max_results_per_page: Integer?, ?pagination_token: String?, ?included_data: Array[String]?, ?rate_limit: Float) -> Peddler::Response
     end
