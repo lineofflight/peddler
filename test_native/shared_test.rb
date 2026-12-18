@@ -45,6 +45,7 @@ class SharedTest < NativeTest
       lwa = Peddler::LWA.new(client_id: "id", client_secret: "secret", lwa_endpoint: "#{url}/auth")
 
       assert_equal(200, instance.request("GET", "/parent").status)
+      wait_for_the_pool
       document = instance.download_document("#{url}/document")
 
       assert_equal("{}", document.each_chunk.to_a.join)
@@ -73,7 +74,9 @@ class SharedTest < NativeTest
         # A client built here works, on a runtime and a pool of the child's own.
         fresh = Peddler::Client.new(base_url: url, access_token: "child-secret")
         results << fresh.request("GET", "/child").status
+        wait_for_the_pool
         results << fresh.with_access_token("child-view").request("GET", "/child").status
+        wait_for_the_pool
         fresh_lwa = Peddler::LWA.new(client_id: "id", client_secret: "secret", lwa_endpoint: "#{url}/auth")
         results << fresh_lwa.refresh(refresh_token: "refresh").access_token
         instance = lwa = document = fresh = fresh_lwa = nil
