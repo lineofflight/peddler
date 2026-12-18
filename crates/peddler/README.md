@@ -4,7 +4,7 @@ A Rust client for Amazon's [Selling Partner API (SP-API)][api-docs]. It is the R
 
 The crate provides:
 
-- all 394 SP-API operations in 73 API versions, each an async function with typed parameters, and a typed response where Amazon's model defines one
+- all 395 SP-API operations in 73 API versions, each an async function with typed parameters, and a typed response where Amazon's model defines one
 - typed models for reports, feeds, notifications and Data Kiosk schemas
 - Login with Amazon (LWA) token requests and an optional in-process token source
 - retries for throttled and failed requests, off by default
