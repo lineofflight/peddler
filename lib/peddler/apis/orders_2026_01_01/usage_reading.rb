@@ -6,13 +6,13 @@ require "structure"
 
 module Peddler
   module APIs
-    class Orders20260101
+    module Orders20260101
       # A single usage measurement for the trade-in product.
       UsageReading = Structure.new do
-        # @return [UsageMeasurement] The recorded value and its unit of measure.
+        # The recorded value and its unit of measure.
         attribute(:measurement, UsageMeasurement, null: false)
 
-        # @return [String] The type of usage measurement.
+        # The type of usage measurement.
         #
         # **Possible values**: `ODOMETER`, `BATTERY_HEALTH`, `CHARGE_CYCLES`
         attribute(:type, String, null: false)
