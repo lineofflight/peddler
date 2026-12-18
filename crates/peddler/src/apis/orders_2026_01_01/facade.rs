@@ -4,6 +4,45 @@
 #![allow(unused_imports, unused_variables, clippy::too_many_arguments)]
 use crate::{Client, Error, Request, Response};
 use crate::operation::{self, DecodeError, TypedResponse};
+/// The parameters of [`cancel_order`].
+#[derive(Clone, Debug, serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CancelOrderParams<B = serde_json::Value> {
+    /// An Amazon-defined order identifier.
+    pub order_id: String,
+    /// The request body of the `cancelOrder` operation, which includes the reason for the cancellation.
+    pub body: B,
+}
+impl<B> CancelOrderParams<B> {
+    /// Takes the required parameters.
+    pub fn new(order_id: String, body: B) -> Self {
+        Self { order_id, body }
+    }
+}
+/// Cancels the order you specify. Partial cancellations are not supported.
+pub async fn cancel_order<B: serde::Serialize>(
+    client: &Client,
+    params: CancelOrderParams<B>,
+) -> Result<Response, Error> {
+    let raw = client
+        .execute_json(
+            Request {
+                method: "PUT".into(),
+                path: [
+                    "/orders/2026-01-01/orders/",
+                    &operation::segment(&params.order_id)?,
+                    "/cancellation",
+                ]
+                    .concat(),
+                query: Vec::new(),
+                headers: Vec::new(),
+                body: Some(operation::json(&params.body)?),
+            },
+            Some(1.0),
+        )
+        .await?;
+    Ok(raw)
+}
 /// The parameters of [`get_order`].
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]

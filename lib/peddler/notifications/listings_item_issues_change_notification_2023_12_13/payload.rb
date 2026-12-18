@@ -9,6 +9,21 @@ module Peddler
     module ListingsItemIssuesChangeNotification20231213
       # Notification payload data
       Payload = Structure.new do
+        # The number of issues included in `Issues`. This value is provided even when `Issues` is empty.
+        attribute(:included_issue_count, Integer, null: false, from: "IncludedIssueCount")
+
+        # Array of issues currently associated with the affected listings item, ordered by severity (highest first) and
+        # then by last update time (newest first). If not all issues fit in the notification, the issues at the end of
+        # this order are omitted and `IssuesCoverage` is set to `PARTIAL`.
+        attribute(:issues, Array, null: false, from: "Issues")
+
+        # Indicates whether `Issues` contains all issues associated with the affected listings item. This value is
+        # provided even when `Issues` is empty. Known values: `COMPLETE`, `PARTIAL`.
+        attribute(:issues_coverage, String, null: false, from: "IssuesCoverage")
+
+        # The locale of the issue messages in `Issues`. This value is provided even when `Issues` is empty.
+        attribute(:locale, String, null: false, from: "Locale")
+
         # Selling partner identifier, such as a merchant account or vendor code, of the affected listings item.
         attribute(:seller_id, String, null: false, from: "SellerId")
 
@@ -18,6 +33,10 @@ module Peddler
 
         # Identifier of the affected listings item.
         attribute(:sku, String, null: false, from: "Sku")
+
+        # The total number of issues associated with the affected listings item. This value is provided even when
+        # `Issues` is empty.
+        attribute(:total_issue_count, Integer, null: false, from: "TotalIssueCount")
 
         # The Amazon Standard Identification Number (ASIN) identifier of the catalog item associated with the listings
         # item.

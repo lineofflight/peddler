@@ -1328,12 +1328,12 @@ module Peddler
       end
 
       class ReturnItem < Data
-        def self.new: (amazon_shipment_id: String, seller_fulfillment_order_item_id: String, seller_return_item_id: String, seller_return_reason_code: String, status: String, status_changed_date: String, ?amazon_return_reason_code: String?, ?fulfillment_center_id: String?, ?return_authorization_id: String?, ?return_comment: String?, ?return_received_condition: String?) -> Peddler::APIs::FulfillmentOutbound20200701::ReturnItem
-                    | (String, String, String, String, String, String, String?, String?, String?, String?, String?) -> Peddler::APIs::FulfillmentOutbound20200701::ReturnItem
-        def self.[]: (amazon_shipment_id: String, seller_fulfillment_order_item_id: String, seller_return_item_id: String, seller_return_reason_code: String, status: String, status_changed_date: String, ?amazon_return_reason_code: String?, ?fulfillment_center_id: String?, ?return_authorization_id: String?, ?return_comment: String?, ?return_received_condition: String?) -> Peddler::APIs::FulfillmentOutbound20200701::ReturnItem
-                   | (String, String, String, String, String, String, String?, String?, String?, String?, String?) -> Peddler::APIs::FulfillmentOutbound20200701::ReturnItem
+        def self.new: (amazon_shipment_id: String, seller_fulfillment_order_item_id: String, seller_return_item_id: String, status: String, status_changed_date: String, ?amazon_return_reason_code: String?, ?fulfillment_center_id: String?, ?return_authorization_id: String?, ?return_comment: String?, ?return_received_condition: String?, ?seller_return_reason_code: String?) -> Peddler::APIs::FulfillmentOutbound20200701::ReturnItem
+                    | (String, String, String, String, String, String?, String?, String?, String?, String?, String?) -> Peddler::APIs::FulfillmentOutbound20200701::ReturnItem
+        def self.[]: (amazon_shipment_id: String, seller_fulfillment_order_item_id: String, seller_return_item_id: String, status: String, status_changed_date: String, ?amazon_return_reason_code: String?, ?fulfillment_center_id: String?, ?return_authorization_id: String?, ?return_comment: String?, ?return_received_condition: String?, ?seller_return_reason_code: String?) -> Peddler::APIs::FulfillmentOutbound20200701::ReturnItem
+                   | (String, String, String, String, String, String?, String?, String?, String?, String?, String?) -> Peddler::APIs::FulfillmentOutbound20200701::ReturnItem
 
-        def self.members: () -> [ :amazon_shipment_id, :seller_fulfillment_order_item_id, :seller_return_item_id, :seller_return_reason_code, :status, :status_changed_date, :amazon_return_reason_code, :fulfillment_center_id, :return_authorization_id, :return_comment, :return_received_condition ]
+        def self.members: () -> [ :amazon_shipment_id, :seller_fulfillment_order_item_id, :seller_return_item_id, :status, :status_changed_date, :amazon_return_reason_code, :fulfillment_center_id, :return_authorization_id, :return_comment, :return_received_condition, :seller_return_reason_code ]
 
         def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::FulfillmentOutbound20200701::ReturnItem
 
@@ -1345,12 +1345,12 @@ module Peddler
         attr_reader return_received_condition: String?
         attr_reader seller_fulfillment_order_item_id: String
         attr_reader seller_return_item_id: String
-        attr_reader seller_return_reason_code: String
+        attr_reader seller_return_reason_code: String?
         attr_reader status: String
         attr_reader status_changed_date: String
 
-        def members: () -> [ :amazon_shipment_id, :seller_fulfillment_order_item_id, :seller_return_item_id, :seller_return_reason_code, :status, :status_changed_date, :amazon_return_reason_code, :fulfillment_center_id, :return_authorization_id, :return_comment, :return_received_condition ]
-        def to_h: () -> { amazon_shipment_id: String, seller_fulfillment_order_item_id: String, seller_return_item_id: String, seller_return_reason_code: String, status: String, status_changed_date: String, amazon_return_reason_code: String?, fulfillment_center_id: String?, return_authorization_id: String?, return_comment: String?, return_received_condition: String? }
+        def members: () -> [ :amazon_shipment_id, :seller_fulfillment_order_item_id, :seller_return_item_id, :status, :status_changed_date, :amazon_return_reason_code, :fulfillment_center_id, :return_authorization_id, :return_comment, :return_received_condition, :seller_return_reason_code ]
+        def to_h: () -> { amazon_shipment_id: String, seller_fulfillment_order_item_id: String, seller_return_item_id: String, status: String, status_changed_date: String, amazon_return_reason_code: String?, fulfillment_center_id: String?, return_authorization_id: String?, return_comment: String?, return_received_condition: String?, seller_return_reason_code: String? }
       end
 
       class ReturnItemList < Array[ReturnItem]

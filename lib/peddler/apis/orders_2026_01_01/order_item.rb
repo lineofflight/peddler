@@ -35,6 +35,11 @@ module Peddler
         # count.
         attribute?(:measurement, Measurement)
 
+        # The customer's payment application for this order item, including how they want to pay and information about
+        # each applicant. This object is returned for all payment types, including `CASH`, on orders in the Amazon Autos
+        # program.
+        attribute?(:payment_application, PaymentApplication, from: "paymentApplication")
+
         # The money that the seller receives from the sale of this specific item.
         attribute?(:proceeds, ItemProceeds)
 
@@ -48,6 +53,11 @@ module Peddler
 
         # Tax-related information for this order item.
         attribute?(:tax, ItemTax)
+
+        # Items that the customer traded in toward the purchase of this order item. Only present for orders in the
+        # Amazon Autos program, where the list is empty if the customer didn't trade anything in. For orders outside of
+        # Amazon Autos, this property isn't returned.
+        attribute?(:trade_ins, [TradeIn], from: "tradeIns")
       end
     end
   end

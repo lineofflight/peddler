@@ -18,9 +18,6 @@ module Peddler
         # An identifier the seller assigns to the return item.
         attribute(:seller_return_item_id, String, null: false, from: "sellerReturnItemId")
 
-        # The return reason code assigned to the return item by the seller.
-        attribute(:seller_return_reason_code, String, null: false, from: "sellerReturnReasonCode")
-
         # Indicates if the return item has been processed by an Amazon fulfillment center. Known values: `New`,
         # `Processed`.
         attribute(:status, String, null: false)
@@ -42,6 +39,9 @@ module Peddler
 
         # Known values: `Sellable`, `Defective`, `CustomerDamaged`, `CarrierDamaged`, `FulfillerDamaged`.
         attribute?(:return_received_condition, String, from: "returnReceivedCondition")
+
+        # The return reason code assigned to the return item by the seller.
+        attribute?(:seller_return_reason_code, String, from: "sellerReturnReasonCode")
       end
     end
   end

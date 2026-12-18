@@ -23,24 +23,29 @@ module Peddler
       end
 
       class Payload < Data
-        def self.new: (seller_id: String, severities: Array[String], sku: String, ?asin: String?, ?enforcement_actions: Array[String]?, ?marketplace_id: String?) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Payload
-                    | (String, Array[String], String, String?, Array[String]?, String?) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Payload
-        def self.[]: (seller_id: String, severities: Array[String], sku: String, ?asin: String?, ?enforcement_actions: Array[String]?, ?marketplace_id: String?) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Payload
-                   | (String, Array[String], String, String?, Array[String]?, String?) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Payload
+        def self.new: (included_issue_count: Integer, issues: Array[untyped], issues_coverage: String, locale: String, seller_id: String, severities: Array[String], sku: String, total_issue_count: Integer, ?asin: String?, ?enforcement_actions: Array[String]?, ?marketplace_id: String?) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Payload
+                    | (Integer, Array[untyped], String, String, String, Array[String], String, Integer, String?, Array[String]?, String?) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Payload
+        def self.[]: (included_issue_count: Integer, issues: Array[untyped], issues_coverage: String, locale: String, seller_id: String, severities: Array[String], sku: String, total_issue_count: Integer, ?asin: String?, ?enforcement_actions: Array[String]?, ?marketplace_id: String?) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Payload
+                   | (Integer, Array[untyped], String, String, String, Array[String], String, Integer, String?, Array[String]?, String?) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Payload
 
-        def self.members: () -> [ :seller_id, :severities, :sku, :asin, :enforcement_actions, :marketplace_id ]
+        def self.members: () -> [ :included_issue_count, :issues, :issues_coverage, :locale, :seller_id, :severities, :sku, :total_issue_count, :asin, :enforcement_actions, :marketplace_id ]
 
         def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Payload
 
         attr_reader asin: String?
         attr_reader enforcement_actions: Array[String]?
+        attr_reader included_issue_count: Integer
+        attr_reader issues: Array[untyped]
+        attr_reader issues_coverage: String
+        attr_reader locale: String
         attr_reader marketplace_id: String?
         attr_reader seller_id: String
         attr_reader severities: Array[String]
         attr_reader sku: String
+        attr_reader total_issue_count: Integer
 
-        def members: () -> [ :seller_id, :severities, :sku, :asin, :enforcement_actions, :marketplace_id ]
-        def to_h: () -> { seller_id: String, severities: Array[String], sku: String, asin: String?, enforcement_actions: Array[String]?, marketplace_id: String? }
+        def members: () -> [ :included_issue_count, :issues, :issues_coverage, :locale, :seller_id, :severities, :sku, :total_issue_count, :asin, :enforcement_actions, :marketplace_id ]
+        def to_h: () -> { included_issue_count: Integer, issues: Array[untyped], issues_coverage: String, locale: String, seller_id: String, severities: Array[String], sku: String, total_issue_count: Integer, asin: String?, enforcement_actions: Array[String]?, marketplace_id: String? }
       end
 
       def self.parse: (Hash[String | Symbol, untyped]) -> Peddler::Notifications::ListingsItemIssuesChangeNotification20231213::Notification

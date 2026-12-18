@@ -27,10 +27,10 @@ module Peddler
         # Number of Labels that are created as part of this shipment.
         attribute?(:total_label_count, Integer, from: "totalLabelCount")
 
-        # Vendor Details requesting for Shipment Label
+        # Vendor details requesting the shipment label.
         attribute?(:vendor_details, VendorDetails, from: "vendorDetails")
 
-        # Vendor Warehouse ID from where the shipment is scheduled to be picked up by buyer / Carrier.
+        # Vendor warehouse ID from which the shipment is scheduled to be picked up by the buyer or carrier.
         attribute?(:warehouse_id, String, from: "warehouseId")
       end
     end

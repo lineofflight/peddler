@@ -13,7 +13,7 @@ module Peddler
         # A list of the items that are associated to the PO in this transport and their associated details.
         attribute?(:items, [PurchaseOrderItems])
 
-        # Purchase order numbers involved in this shipment, list all the PO that are involved as part of this shipment.
+        # The date the purchase order was placed in ISO 8601 date-time format.
         attribute?(:purchase_order_date, Time, from: "purchaseOrderDate")
 
         # Purchase order numbers involved in this shipment, list all the PO that are involved as part of this shipment.

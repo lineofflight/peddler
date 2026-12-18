@@ -8,7 +8,7 @@ use crate::operation::{self, DecodeError, TypedResponse};
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GetShipmentDetailsParams {
-    /// The limit to the number of records returned. Default value is 50 records.
+    /// The limit to the number of records returned. The default value is 50 records.
     pub limit: Option<i64>,
     /// Sort in ascending or descending order by purchase order creation date.
     ///
@@ -16,47 +16,47 @@ pub struct GetShipmentDetailsParams {
     pub sort_order: Option<String>,
     /// Used for pagination when there are more shipments than the specified result size limit.
     pub next_token: Option<String>,
-    /// Get Shipment Details that became available after this timestamp will be included in the result. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments that became available after the specified date-time. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub created_after: Option<String>,
-    /// Get Shipment Details that became available before this timestamp will be included in the result. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments that became available before the specified date-time. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub created_before: Option<String>,
-    /// Get Shipment Details by passing Shipment confirmed create Date Before. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a confirmation date before the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub shipment_confirmed_before: Option<String>,
-    /// Get Shipment Details by passing Shipment confirmed create Date After. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a confirmation date after the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub shipment_confirmed_after: Option<String>,
-    /// Get Shipment Details by passing Package label create Date by buyer. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a buyer-created package label date before the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub package_label_created_before: Option<String>,
-    /// Get Shipment Details by passing Package label create Date After by buyer. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a buyer-created package label date after the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub package_label_created_after: Option<String>,
-    /// Get Shipment Details by passing Shipped Date Before. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments shipped before the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub shipped_before: Option<String>,
-    /// Get Shipment Details by passing Shipped Date After. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments shipped after the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub shipped_after: Option<String>,
-    /// Get Shipment Details by passing Estimated Delivery Date Before. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with an estimated delivery date before the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub estimated_delivery_before: Option<String>,
-    /// Get Shipment Details by passing Estimated Delivery Date After. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with an estimated delivery date after the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub estimated_delivery_after: Option<String>,
-    /// Get Shipment Details by passing Shipment Delivery Date Before. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a shipment delivery date before the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub shipment_delivery_before: Option<String>,
-    /// Get Shipment Details by passing Shipment Delivery Date After. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a shipment delivery date after the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub shipment_delivery_after: Option<String>,
-    /// Get Shipment Details by passing Before Requested pickup date. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a requested pickup date before the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub requested_pick_up_before: Option<String>,
-    /// Get Shipment Details by passing After Requested pickup date. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a requested pickup date after the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub requested_pick_up_after: Option<String>,
-    /// Get Shipment Details by passing Before scheduled pickup date. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a scheduled pickup date before the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub scheduled_pick_up_before: Option<String>,
-    /// Get Shipment Details by passing After Scheduled pickup date. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
+    /// Filters results to shipments with a scheduled pickup date after the specified value. Must be in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
     pub scheduled_pick_up_after: Option<String>,
-    /// Get Shipment Details by passing Current shipment status.
+    /// Filters results to shipments with the specified shipment status.
     pub current_shipment_status: Option<String>,
-    /// Get Shipment Details by passing Vendor Shipment ID
+    /// Filters results to shipments with the specified vendor shipment identifier.
     pub vendor_shipment_identifier: Option<String>,
-    /// Get Shipment Details by passing buyer Reference ID
+    /// Filters results to shipments with the specified buyer reference identifier.
     pub buyer_reference_number: Option<String>,
-    /// Get Shipping Details based on buyer warehouse code. This value should be same as 'shipToParty.partyId' in the Shipment.
+    /// Filters results to shipments with the specified buyer warehouse code. This value should be same as 'shipToParty.partyId' in the shipment.
     pub buyer_warehouse_code: Option<String>,
-    /// Get Shipping Details based on vendor warehouse code. This value should be same as 'sellingParty.partyId' in the Shipment.
+    /// Filters results to shipments with the specified vendor warehouse code. This value should be same as 'sellingParty.partyId' in the shipment.
     pub seller_warehouse_code: Option<String>,
 }
 impl GetShipmentDetailsParams {
@@ -242,15 +242,15 @@ pub struct GetShipmentLabelsParams {
     pub sort_order: Option<String>,
     /// A token that you use to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages.
     pub next_token: Option<String>,
-    /// Shipment labels created after this time will be included in the result. This field must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format.
+    /// Filters results to shipment labels created after the specified value. This field must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
     pub label_created_after: Option<String>,
-    /// Shipment labels created before this time will be included in the result. This field must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format.
+    /// Filters results to shipment labels created before the specified value. This field must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
     pub label_created_before: Option<String>,
-    /// Get Shipment labels by passing buyer reference number.
+    /// Filters results to shipment labels with the specified buyer reference number.
     pub buyer_reference_number: Option<String>,
-    /// Get Shipment labels by passing vendor shipment identifier.
+    /// Filters results to shipment labels with the specified vendor shipment identifier.
     pub vendor_shipment_identifier: Option<String>,
-    /// Get Shipping labels based on vendor warehouse code. This value must be same as the `sellingParty.partyId` in the shipment.
+    /// Filters results to shipment labels with the specified vendor warehouse code. This value must be same as the `sellingParty.partyId` in the shipment.
     pub seller_warehouse_code: Option<String>,
 }
 impl GetShipmentLabelsParams {
@@ -380,7 +380,7 @@ pub async fn submit_shipment_confirmations<B: serde::Serialize>(
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct SubmitShipmentsParams<B = serde_json::Value> {
-    /// A request to submit shipment request.
+    /// A request to submit a shipment request.
     pub body: B,
 }
 impl<B> SubmitShipmentsParams<B> {
@@ -389,7 +389,7 @@ impl<B> SubmitShipmentsParams<B> {
         Self { body }
     }
 }
-/// Submits one or more shipment request for vendor Orders.
+/// Submits one or more shipment requests for vendor orders.
 pub async fn submit_shipments<B: serde::Serialize>(
     client: &Client,
     params: SubmitShipmentsParams<B>,

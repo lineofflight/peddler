@@ -2,6 +2,69 @@
 // Source: schemas/notifications/ListingsItemIssuesChangeNotification_2023-12-13.json
 
 #![allow(clippy::doc_lazy_continuation)]
+/// The enforcement action taken by Amazon that affects the publishing or status of a listing.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct EnforcementAction {
+    /// The enforcement action name.
+    ///
+    /// Possible values:
+    ///
+    /// * `LISTING_SUPPRESSED` - This enforcement takes down the current listing item's buyability.
+    ///
+    /// * `ATTRIBUTE_SUPPRESSED` - An attribute's value on the listing item is invalid, which causes it to be rejected by Amazon.
+    ///
+    /// * `CATALOG_ITEM_REMOVED` - This catalog item is inactive on Amazon, and all offers against it in the applicable Amazon store are non-buyable.
+    ///
+    /// * `SEARCH_SUPPRESSED` - This value indicates that the catalog item is hidden from search results.
+    pub action: ::std::string::String,
+}
+/// Provides information about the enforcement actions taken by Amazon that affect the publishing or status of a listing. It also includes details about any associated exemptions. Not provided when the issue has no enforcement actions.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct Enforcements {
+    /// List of enforcement actions taken by Amazon that affect the publishing or status of a listing.
+    pub actions: ::std::vec::Vec<EnforcementAction>,
+    pub exemption: Exemption,
+}
+/// The `exemption` field serves to convey the status of enforcement actions by Amazon.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct Exemption {
+    /// The timestamp, in ISO 8601 format, that specifies when the temporary exemption expires and Amazon begins enforcing the listed actions.
+    #[serde(
+        rename = "expiryDate",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub expiry_date: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    /// Indicates the current exemption status for the listed enforcement actions. It can take values such as `EXEMPT`, signifying permanent exemption, `EXEMPT_UNTIL_EXPIRY_DATE` indicating temporary exemption until a specified date, or `NOT_EXEMPT` signifying no exemptions, and enforcement actions were already applied.
+    pub status: ::std::string::String,
+}
+/// An issue with a listings item.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct Issue {
+    /// Names of the attributes that are associated with the issue, if applicable.
+    #[serde(
+        rename = "attributeNames",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub attribute_names: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// List of issue categories.
+    pub categories: ::std::vec::Vec<::std::string::String>,
+    /// An issue code that identifies the type of issue.
+    pub code: ::std::string::String,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub enforcements: ::std::option::Option<Enforcements>,
+    /// List of Amazon store identifiers.
+    #[serde(
+        rename = "marketplaceIds",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub marketplace_ids: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// A message that describes the issue.
+    pub message: ::std::string::String,
+    /// The severity of the issue.
+    ///
+    /// Known values: `ERROR`, `WARNING`, `INFO`. Other values may be returned by Amazon.
+    pub severity: ::std::string::String,
+}
 /// To be delivered when issues are created, changed, or resolved for a listings item.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct Notification {
@@ -54,6 +117,20 @@ pub struct Payload {
     pub enforcement_actions: ::std::option::Option<
         ::std::vec::Vec<::std::string::String>,
     >,
+    /// The number of issues included in `Issues`. This value is provided even when `Issues` is empty.
+    #[serde(rename = "IncludedIssueCount")]
+    pub included_issue_count: i64,
+    /// Array of issues currently associated with the affected listings item, ordered by severity (highest first) and then by last update time (newest first). If not all issues fit in the notification, the issues at the end of this order are omitted and `IssuesCoverage` is set to `PARTIAL`.
+    #[serde(rename = "Issues")]
+    pub issues: ::std::vec::Vec<Issue>,
+    /// Indicates whether `Issues` contains all issues associated with the affected listings item. This value is provided even when `Issues` is empty.
+    ///
+    /// Known values: `COMPLETE`, `PARTIAL`. Other values may be returned by Amazon.
+    #[serde(rename = "IssuesCoverage")]
+    pub issues_coverage: ::std::string::String,
+    /// The locale of the issue messages in `Issues`. This value is provided even when `Issues` is empty.
+    #[serde(rename = "Locale")]
+    pub locale: ::std::string::String,
     /// Amazon marketplace identifier of the affected listings item.
     #[serde(
         rename = "MarketplaceId",
@@ -71,6 +148,9 @@ pub struct Payload {
     /// Identifier of the affected listings item.
     #[serde(rename = "Sku")]
     pub sku: ::std::string::String,
+    /// The total number of issues associated with the affected listings item. This value is provided even when `Issues` is empty.
+    #[serde(rename = "TotalIssueCount")]
+    pub total_issue_count: i64,
 }
 /// Error types.
 pub mod error {

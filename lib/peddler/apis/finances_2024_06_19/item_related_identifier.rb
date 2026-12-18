@@ -10,7 +10,7 @@ module Peddler
       # Related business identifiers of the item.
       ItemRelatedIdentifier = Structure.new do
         # Enumerated set of related item identifier names for the item. Known values: `ORDER_ADJUSTMENT_ITEM_ID`,
-        # `COUPON_ID`, `REMOVAL_SHIPMENT_ITEM_ID`, `TRANSACTION_ID`.
+        # `COUPON_ID`, `REMOVAL_SHIPMENT_ITEM_ID`, `TRANSACTION_ID`, `INVOICE_ID`.
         attribute?(:item_related_identifier_name, String, from: "itemRelatedIdentifierName")
 
         # Corresponding value to `ItemRelatedIdentifierName`.

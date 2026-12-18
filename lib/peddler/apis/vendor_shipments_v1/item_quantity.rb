@@ -10,7 +10,7 @@ module Peddler
       # Details of item quantity.
       ItemQuantity = Structure.new do
         # Amount of units shipped for a specific item at a shipment level. If the item is present only in certain
-        # cartons or pallets within the shipment, please provide this at the appropriate carton or pallet level.
+        # cartons or pallets within the shipment, provide this at the appropriate carton or pallet level.
         attribute(:amount, Integer, null: false)
 
         # Unit of measure for the shipped quantity. Known values: `Cases`, `Eaches`.

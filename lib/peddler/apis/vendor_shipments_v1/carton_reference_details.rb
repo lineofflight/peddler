@@ -9,8 +9,8 @@ module Peddler
     module VendorShipmentsV1
       # Carton reference details.
       CartonReferenceDetails = Structure.new do
-        # Array of reference numbers for the carton that are part of this pallet/shipment. Please provide the
-        # cartonSequenceNumber from the 'cartons' segment to refer to that carton's details here.
+        # Array of reference numbers for the cartons that are part of this pallet or shipment. Provide the
+        # `cartonSequenceNumber` from the 'cartons' segment to refer to that carton's details here.
         attribute(:carton_reference_numbers, [String], null: false, from: "cartonReferenceNumbers")
 
         # Pallet level carton count is mandatory for single item pallet and optional for mixed item pallet.

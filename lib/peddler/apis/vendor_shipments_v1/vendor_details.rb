@@ -7,12 +7,12 @@ require "structure"
 module Peddler
   module APIs
     module VendorShipmentsV1
-      # Vendor Details as part of Label response.
+      # Vendor details included in the label response.
       VendorDetails = Structure.new do
         # Name/Address and tax details of the selling party.
         attribute?(:selling_party, PartyIdentification, from: "sellingParty")
 
-        # Unique vendor shipment id which is not used in last 365 days
+        # Unique vendor shipment ID that has not been used in the last 365 days.
         attribute?(:vendor_shipment_identifier, String, from: "vendorShipmentIdentifier")
       end
     end

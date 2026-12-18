@@ -7,7 +7,7 @@ require "structure"
 module Peddler
   module APIs
     module VendorShipmentsV1
-      # The request schema for the SubmitShipmentConfirmations operation.
+      # The request schema for the `SubmitShipmentConfirmations` operation.
       SubmitShipmentConfirmationsRequest = Structure.new do
         # A list of one or more shipment confirmations.
         attribute?(:shipment_confirmations, [ShipmentConfirmation], from: "shipmentConfirmations")

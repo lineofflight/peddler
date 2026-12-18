@@ -651,6 +651,7 @@ pub fn execute<'a>(
         "orders_v0.get_orders" => orders_v0_get_orders,
         "orders_v0.update_shipment_status" => orders_v0_update_shipment_status,
         "orders_v0.update_verification_status" => orders_v0_update_verification_status,
+        "orders_2026_01_01.cancel_order" => orders_2026_01_01_cancel_order,
         "orders_2026_01_01.get_order" => orders_2026_01_01_get_order,
         "orders_2026_01_01.search_orders" => orders_2026_01_01_search_orders,
         "product_fees_v0.get_my_fees_estimate_for_asin" => {
@@ -5040,6 +5041,17 @@ fn orders_v0_update_verification_status<'a>(
             serde_json::Value,
         > = serde_json::from_str(arguments).map_err(|_| crate::Error::InvalidRequest)?;
         crate::apis::orders_v0::update_verification_status(client, params).await
+    })
+}
+fn orders_2026_01_01_cancel_order<'a>(
+    client: &'a crate::Client,
+    arguments: &'a str,
+) -> OperationFuture<'a> {
+    Box::pin(async move {
+        let params: crate::apis::orders_2026_01_01::CancelOrderParams<
+            serde_json::Value,
+        > = serde_json::from_str(arguments).map_err(|_| crate::Error::InvalidRequest)?;
+        crate::apis::orders_2026_01_01::cancel_order(client, params).await
     })
 }
 fn orders_2026_01_01_get_order<'a>(

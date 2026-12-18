@@ -7,7 +7,7 @@ require "structure"
 module Peddler
   module APIs
     module VendorShipmentsV1
-      # Item details for be provided for every item in shipment at either the item or carton or pallet level, whichever
+      # Item details to be provided for every item in shipment at either the item or carton or pallet level, whichever
       # is appropriate.
       ItemDetails = Structure.new do
         # The two-character country code for the country where the product was manufactured or originates. Use ISO

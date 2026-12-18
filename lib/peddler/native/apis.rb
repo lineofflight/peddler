@@ -6832,6 +6832,23 @@ module Peddler
         @engine = engine
       end
 
+      # Cancels the order you specify. Partial cancellations are not supported.
+      #
+      # This operation can make a static sandbox call.
+      #
+      # @rbs order_id: String -- An Amazon-defined order identifier.
+      # @rbs body: untyped -- The request body of the `cancelOrder` operation, which includes the reason for the
+      #   cancellation.
+      # @rbs rate_limit: (Float | Integer)? -- Requests per second
+      # @rbs return: Response
+      def cancel_order(order_id, body, rate_limit: 1.0)
+        arguments = {
+          order_id: Arguments.segment("order_id", order_id),
+          body: Arguments.body("body", body, required: true),
+        }
+        Response.from_parts(@engine.operation("orders_2026_01_01.cancel_order", Arguments.encode(arguments, "body"), Arguments.rate_limit(rate_limit)), "orders_2026_01_01.cancel_order")
+      end
+
       # Returns the order that you specify.
       #
       # This operation can make a static sandbox call.
@@ -10761,50 +10778,54 @@ module Peddler
       # Returns the Details about Shipment, Carrier Details, status of the shipment, container details and other details
       # related to shipment based on the filter parameters value that you specify.
       #
-      # @rbs limit: Integer? -- The limit to the number of records returned. Default value is 50 records.
+      # @rbs limit: Integer? -- The limit to the number of records returned. The default value is 50 records.
       # @rbs sort_order: String? -- Sort in ascending or descending order by purchase order creation date. Known values:
       #   `ASC`, `DESC`.
       # @rbs next_token: String? -- Used for pagination when there are more shipments than the specified result size
       #   limit.
-      # @rbs created_after: String? -- Get Shipment Details that became available after this timestamp will be included
-      #   in the result. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs created_before: String? -- Get Shipment Details that became available before this timestamp will be
-      #   included in the result. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs shipment_confirmed_before: String? -- Get Shipment Details by passing Shipment confirmed create Date
-      #   Before. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs shipment_confirmed_after: String? -- Get Shipment Details by passing Shipment confirmed create Date After.
+      # @rbs created_after: String? -- Filters results to shipments that became available after the specified date-time.
       #   Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs package_label_created_before: String? -- Get Shipment Details by passing Package label create Date by
-      #   buyer. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs package_label_created_after: String? -- Get Shipment Details by passing Package label create Date After by
-      #   buyer. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs shipped_before: String? -- Get Shipment Details by passing Shipped Date Before. Must be in [ISO
+      # @rbs created_before: String? -- Filters results to shipments that became available before the specified
+      #   date-time. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs shipment_confirmed_before: String? -- Filters results to shipments with a confirmation date before the
+      #   specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs shipment_confirmed_after: String? -- Filters results to shipments with a confirmation date after the
+      #   specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs package_label_created_before: String? -- Filters results to shipments with a buyer-created package label
+      #   date before the specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601)
+      #   format.
+      # @rbs package_label_created_after: String? -- Filters results to shipments with a buyer-created package label
+      #   date after the specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601)
+      #   format.
+      # @rbs shipped_before: String? -- Filters results to shipments shipped before the specified value. Must be in [ISO
       #   8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs shipped_after: String? -- Get Shipment Details by passing Shipped Date After. Must be in [ISO
+      # @rbs shipped_after: String? -- Filters results to shipments shipped after the specified value. Must be in [ISO
       #   8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs estimated_delivery_before: String? -- Get Shipment Details by passing Estimated Delivery Date Before. Must
-      #   be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs estimated_delivery_after: String? -- Get Shipment Details by passing Estimated Delivery Date After. Must be
-      #   in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs shipment_delivery_before: String? -- Get Shipment Details by passing Shipment Delivery Date Before. Must be
-      #   in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs shipment_delivery_after: String? -- Get Shipment Details by passing Shipment Delivery Date After. Must be
-      #   in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs requested_pick_up_before: String? -- Get Shipment Details by passing Before Requested pickup date. Must be
-      #   in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs requested_pick_up_after: String? -- Get Shipment Details by passing After Requested pickup date. Must be in
-      #   [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs scheduled_pick_up_before: String? -- Get Shipment Details by passing Before scheduled pickup date. Must be
-      #   in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs scheduled_pick_up_after: String? -- Get Shipment Details by passing After Scheduled pickup date. Must be in
-      #   [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
-      # @rbs current_shipment_status: String? -- Get Shipment Details by passing Current shipment status.
-      # @rbs vendor_shipment_identifier: String? -- Get Shipment Details by passing Vendor Shipment ID
-      # @rbs buyer_reference_number: String? -- Get Shipment Details by passing buyer Reference ID
-      # @rbs buyer_warehouse_code: String? -- Get Shipping Details based on buyer warehouse code. This value should be
-      #   same as 'shipToParty.partyId' in the Shipment.
-      # @rbs seller_warehouse_code: String? -- Get Shipping Details based on vendor warehouse code. This value should be
-      #   same as 'sellingParty.partyId' in the Shipment.
+      # @rbs estimated_delivery_before: String? -- Filters results to shipments with an estimated delivery date before
+      #   the specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs estimated_delivery_after: String? -- Filters results to shipments with an estimated delivery date after the
+      #   specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs shipment_delivery_before: String? -- Filters results to shipments with a shipment delivery date before the
+      #   specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs shipment_delivery_after: String? -- Filters results to shipments with a shipment delivery date after the
+      #   specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs requested_pick_up_before: String? -- Filters results to shipments with a requested pickup date before the
+      #   specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs requested_pick_up_after: String? -- Filters results to shipments with a requested pickup date after the
+      #   specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs scheduled_pick_up_before: String? -- Filters results to shipments with a scheduled pickup date before the
+      #   specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs scheduled_pick_up_after: String? -- Filters results to shipments with a scheduled pickup date after the
+      #   specified value. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      # @rbs current_shipment_status: String? -- Filters results to shipments with the specified shipment status.
+      # @rbs vendor_shipment_identifier: String? -- Filters results to shipments with the specified vendor shipment
+      #   identifier.
+      # @rbs buyer_reference_number: String? -- Filters results to shipments with the specified buyer reference
+      #   identifier.
+      # @rbs buyer_warehouse_code: String? -- Filters results to shipments with the specified buyer warehouse code. This
+      #   value should be same as 'shipToParty.partyId' in the shipment.
+      # @rbs seller_warehouse_code: String? -- Filters results to shipments with the specified vendor warehouse code.
+      #   This value should be same as 'sellingParty.partyId' in the shipment.
       # @rbs rate_limit: (Float | Integer)? -- Requests per second
       # @rbs return: Response
       def get_shipment_details(limit: nil, sort_order: nil, next_token: nil, created_after: nil, created_before: nil, shipment_confirmed_before: nil, shipment_confirmed_after: nil, package_label_created_before: nil, package_label_created_after: nil, shipped_before: nil, shipped_after: nil, estimated_delivery_before: nil, estimated_delivery_after: nil, shipment_delivery_before: nil, shipment_delivery_after: nil, requested_pick_up_before: nil, requested_pick_up_after: nil, scheduled_pick_up_before: nil, scheduled_pick_up_after: nil, current_shipment_status: nil, vendor_shipment_identifier: nil, buyer_reference_number: nil, buyer_warehouse_code: nil, seller_warehouse_code: nil, rate_limit: 10.0)
@@ -10879,14 +10900,16 @@ module Peddler
       #   results, call the operation with this token and include the same arguments as the call that produced the
       #   token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can
       #   return empty pages.
-      # @rbs label_created_after: String? -- Shipment labels created after this time will be included in the result.
-      #   This field must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format.
-      # @rbs label_created_before: String? -- Shipment labels created before this time will be included in the result.
-      #   This field must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format.
-      # @rbs buyer_reference_number: String? -- Get Shipment labels by passing buyer reference number.
-      # @rbs vendor_shipment_identifier: String? -- Get Shipment labels by passing vendor shipment identifier.
-      # @rbs seller_warehouse_code: String? -- Get Shipping labels based on vendor warehouse code. This value must be
-      #   same as the `sellingParty.partyId` in the shipment.
+      # @rbs label_created_after: String? -- Filters results to shipment labels created after the specified value. This
+      #   field must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
+      # @rbs label_created_before: String? -- Filters results to shipment labels created before the specified value.
+      #   This field must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
+      # @rbs buyer_reference_number: String? -- Filters results to shipment labels with the specified buyer reference
+      #   number.
+      # @rbs vendor_shipment_identifier: String? -- Filters results to shipment labels with the specified vendor
+      #   shipment identifier.
+      # @rbs seller_warehouse_code: String? -- Filters results to shipment labels with the specified vendor warehouse
+      #   code. This value must be same as the `sellingParty.partyId` in the shipment.
       # @rbs rate_limit: (Float | Integer)? -- Requests per second
       # @rbs return: Response
       def get_shipment_labels(limit: nil, sort_order: nil, next_token: nil, label_created_after: nil, label_created_before: nil, buyer_reference_number: nil, vendor_shipment_identifier: nil, seller_warehouse_code: nil, rate_limit: 10.0)
@@ -10933,9 +10956,9 @@ module Peddler
         Response.from_parts(@engine.operation("vendor_shipments_v1.submit_shipment_confirmations", Arguments.encode(arguments, "body"), Arguments.rate_limit(rate_limit)), "vendor_shipments_v1.submit_shipment_confirmations")
       end
 
-      # Submits one or more shipment request for vendor Orders.
+      # Submits one or more shipment requests for vendor orders.
       #
-      # @rbs body: untyped -- A request to submit shipment request.
+      # @rbs body: untyped -- A request to submit a shipment request.
       # @rbs rate_limit: (Float | Integer)? -- Requests per second
       # @rbs return: Response
       def submit_shipments(body, rate_limit: 10.0)

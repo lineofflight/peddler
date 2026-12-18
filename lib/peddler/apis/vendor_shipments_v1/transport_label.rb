@@ -16,8 +16,8 @@ module Peddler
         # Indicates the label data,format and type associated .
         attribute?(:label_data, [LabelData], from: "labelData")
 
-        # Indicates the shipment Information details like warehouse and business reference details like ARN, Selling
-        # Party detail and Vendor Warehouse details
+        # Indicates the shipment information, including warehouse and business reference details such as the Amazon
+        # reference number (ARN), selling party details, and vendor warehouse details.
         attribute?(:shipment_information, ShipmentInformation, from: "shipmentInformation")
       end
     end

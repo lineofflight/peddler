@@ -9,8 +9,8 @@ module Peddler
     module VendorShipmentsV1
       # Carton/Pallet level details for the item.
       ContainerItem = Structure.new do
-        # The reference number for the item. Please provide the itemSequenceNumber from the 'items' segment to refer to
-        # that item's details here.
+        # The reference number for the item. Provide the `itemSequenceNumber` from the 'items' segment to refer to that
+        # item's details here.
         attribute(:item_reference, String, null: false, from: "itemReference")
 
         # Total item quantity shipped in this carton/pallet.

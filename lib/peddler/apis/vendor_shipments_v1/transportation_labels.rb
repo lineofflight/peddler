@@ -7,11 +7,11 @@ require "structure"
 module Peddler
   module APIs
     module VendorShipmentsV1
-      # The request schema for the GetShipmentLabels operation.
+      # The request schema for the `GetShipmentLabels` operation.
       TransportationLabels = Structure.new do
         attribute?(:pagination, Pagination)
 
-        # A list of one or more ShipmentLabels.
+        # A list of one or more shipment labels.
         attribute?(:transport_labels, [TransportLabel], from: "transportLabels")
       end
     end

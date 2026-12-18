@@ -400,7 +400,7 @@ pub struct Item {
 pub struct ItemRelatedIdentifier {
     /// Enumerated set of related item identifier names for the item.
     ///
-    /// Known values: `ORDER_ADJUSTMENT_ITEM_ID`, `COUPON_ID`, `REMOVAL_SHIPMENT_ITEM_ID`, `TRANSACTION_ID`. Other values may be returned by Amazon.
+    /// Known values: `ORDER_ADJUSTMENT_ITEM_ID`, `COUPON_ID`, `REMOVAL_SHIPMENT_ITEM_ID`, `TRANSACTION_ID`, `INVOICE_ID`. Other values may be returned by Amazon.
     #[serde(
         rename = "itemRelatedIdentifierName",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -567,7 +567,7 @@ pub struct ProductContext {
 pub struct RelatedIdentifier {
     /// An enumerated set of related business identifier names.
     ///
-    /// Known values: `ORDER_ID`, `SHIPMENT_ID`, `FINANCIAL_EVENT_GROUP_ID`, `REFUND_ID`, `INVOICE_ID`, `DISBURSEMENT_ID`, `TRANSFER_ID`, `DEFERRED_TRANSACTION_ID`, `RELEASE_TRANSACTION_ID`, `SETTLEMENT_ID`. Other values may be returned by Amazon.
+    /// Known values: `ORDER_ID`, `SHIPMENT_ID`, `FINANCIAL_EVENT_GROUP_ID`, `REFUND_ID`, `INVOICE_ID`, `DISBURSEMENT_ID`, `TRANSFER_ID`, `DEFERRED_TRANSACTION_ID`, `RELEASE_TRANSACTION_ID`, `SETTLEMENT_ID`, `ADJUSTMENT_EVENT_ID`, `SELLER_REMOVAL_ORDER_ID`. Other values may be returned by Amazon.
     #[serde(
         rename = "relatedIdentifierName",
         skip_serializing_if = "::std::option::Option::is_none"

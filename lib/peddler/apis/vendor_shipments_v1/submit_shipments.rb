@@ -7,7 +7,7 @@ require "structure"
 module Peddler
   module APIs
     module VendorShipmentsV1
-      # The request schema for the SubmitShipments operation.
+      # The request schema for the `SubmitShipments` operation.
       SubmitShipments = Structure.new do
         # A list of one or more shipments with underlying details.
         attribute?(:shipments, [Shipment])

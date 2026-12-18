@@ -522,28 +522,6 @@ impl ::std::str::FromStr for PaymentMethodType {
         Ok(Self(value.to_string()))
     }
 }
-/// The list of payment method types that are present.
-///
-/// Known values: `BANK_ACCOUNT`, `CARD`, `SELLER_WALLET`. Other values may be returned by Amazon.
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
-#[serde(transparent)]
-pub struct PaymentMethodTypeList(pub ::std::vec::Vec<PaymentMethodType>);
-impl ::std::ops::Deref for PaymentMethodTypeList {
-    type Target = ::std::vec::Vec<PaymentMethodType>;
-    fn deref(&self) -> &::std::vec::Vec<PaymentMethodType> {
-        &self.0
-    }
-}
-impl ::std::convert::From<PaymentMethodTypeList> for ::std::vec::Vec<PaymentMethodType> {
-    fn from(value: PaymentMethodTypeList) -> Self {
-        value.0
-    }
-}
-impl ::std::convert::From<::std::vec::Vec<PaymentMethodType>> for PaymentMethodTypeList {
-    fn from(value: ::std::vec::Vec<PaymentMethodType>) -> Self {
-        Self(value)
-    }
-}
 /// All the information related to a payout.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct Payout {

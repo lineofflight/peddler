@@ -3206,8 +3206,11 @@ pub struct ReturnItem {
     #[serde(rename = "sellerReturnItemId")]
     pub seller_return_item_id: ::std::string::String,
     /// The return reason code assigned to the return item by the seller.
-    #[serde(rename = "sellerReturnReasonCode")]
-    pub seller_return_reason_code: ::std::string::String,
+    #[serde(
+        rename = "sellerReturnReasonCode",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub seller_return_reason_code: ::std::option::Option<::std::string::String>,
     /// Indicates if the return item has been processed by an Amazon fulfillment center.
     ///
     /// Known values: `New`, `Processed`. Other values may be returned by Amazon.

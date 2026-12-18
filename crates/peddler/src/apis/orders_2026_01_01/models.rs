@@ -38,6 +38,42 @@ pub struct Alias {
     #[serde(rename = "aliasType")]
     pub alias_type: ::std::string::String,
 }
+/// Information about an applicant on a payment application.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct Applicant {
+    /// The address of the applicant.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub address: ::std::option::Option<CustomerAddress>,
+    /// The email address of the applicant.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub email: ::std::option::Option<::std::string::String>,
+    /// The first name of the applicant.
+    #[serde(
+        rename = "firstName",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub first_name: ::std::option::Option<::std::string::String>,
+    /// The last name of the applicant.
+    #[serde(rename = "lastName", skip_serializing_if = "::std::option::Option::is_none")]
+    pub last_name: ::std::option::Option<::std::string::String>,
+    /// The middle name of the applicant.
+    #[serde(
+        rename = "middleName",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub middle_name: ::std::option::Option<::std::string::String>,
+    /// The phone number of the applicant, including the country calling code (for example, `+447700900000`).
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub phone: ::std::option::Option<::std::string::String>,
+    /// The role of the applicant on the payment application.
+    ///
+    /// - `PRIMARY`: The primary applicant.
+    /// - `CO_APPLICANT`: The co-applicant.
+    ///
+    /// **Possible values**: `PRIMARY`, `CO_APPLICANT`
+    #[serde(rename = "type")]
+    pub type_: ::std::string::String,
+}
 /// The Amazon Standard Identification Number (ASIN), which uniquely identifies a product (catalog item).
 #[derive(
     ::serde::Deserialize,
@@ -171,6 +207,58 @@ pub struct Buyer {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub buyer_purchase_order_number: ::std::option::Option<::std::string::String>,
+}
+/// The request body of the `cancelOrder` operation, which includes the reason for the cancellation.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct CancelOrderRequest {
+    /// The reason code that specifies why the order is being canceled.
+    ///
+    /// Known values: `NO_INVENTORY`, `BUYER_CANCELLED`, `SHIPPING_ADDRESS_UNDELIVERABLE`, `CUSTOMER_EXCHANGE`, `PRICING_ERROR`. Other values may be returned by Amazon.
+    #[serde(rename = "cancelReasonCode")]
+    pub cancel_reason_code: CancelReasonCode,
+}
+/// Predefined codes that specify why an order is canceled, used for tracking and reporting purposes.
+///
+/// Known values: `NO_INVENTORY`, `BUYER_CANCELLED`, `SHIPPING_ADDRESS_UNDELIVERABLE`, `CUSTOMER_EXCHANGE`, `PRICING_ERROR`. Other values may be returned by Amazon.
+#[derive(
+    ::serde::Deserialize,
+    ::serde::Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd
+)]
+#[serde(transparent)]
+pub struct CancelReasonCode(pub ::std::string::String);
+impl ::std::ops::Deref for CancelReasonCode {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<CancelReasonCode> for ::std::string::String {
+    fn from(value: CancelReasonCode) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::std::string::String> for CancelReasonCode {
+    fn from(value: ::std::string::String) -> Self {
+        Self(value)
+    }
+}
+impl ::std::fmt::Display for CancelReasonCode {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for CancelReasonCode {
+    type Err = ::std::convert::Infallible;
+    fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
+        Ok(Self(value.to_string()))
+    }
 }
 /// Classification of the enforcement level required for shipping and delivery constraints.
 ///
@@ -634,6 +722,17 @@ pub struct ItemFulfillment {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub shipping: ::std::option::Option<ItemShipping>,
 }
+/// Additional product identifier. Each identifier consists of a `type` and a `value`.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct ItemIdentifier {
+    /// The type of identifier.
+    ///
+    /// **Possible values**: `VIN` (vehicle identification number), `VRN` (vehicle registration number), `STOCK_NUMBER` (the seller's stock number)
+    #[serde(rename = "type")]
+    pub type_: ::std::string::String,
+    /// The identifier's value. For example, the vehicle's VIN when `type` is `VIN`.
+    pub value: ::std::string::String,
+}
 /// Additional requirements needed for cross-border shipping of an order item.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct ItemInternationalShipping {
@@ -751,9 +850,27 @@ pub struct ItemProduct {
     /// Information about the physical condition and quality of the item being sold.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub condition: ::std::option::Option<ItemCondition>,
+    /// The country in which the product was manufactured or produced, captured from the product offer when the order was placed. An ISO 3166-1 alpha-2 country code. For example, CN.
+    #[serde(
+        rename = "countryOfOrigin",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub country_of_origin: ::std::option::Option<::std::string::String>,
     /// Information about any personalization or customization applied to this product.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub customization: ::std::option::Option<ItemCustomization>,
+    /// The tariff classification for the product offer when the order was placed, in the nomenclature the order's marketplace uses: the World Customs Organization's Harmonized System (HS) or a country-specific extension of it, such as the US Harmonized Tariff Schedule (HTS) or Turkiye's GTIP. For example, 8518210000.
+    #[serde(
+        rename = "harmonizedSystemCode",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub harmonized_system_code: ::std::option::Option<::std::string::String>,
+    /// Additional identifiers associated with this product.
+    #[serde(
+        rename = "itemIdentifiers",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub item_identifiers: ::std::option::Option<::std::vec::Vec<ItemIdentifier>>,
     /// Pricing information for this product.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub price: ::std::option::Option<ItemPrice>,
@@ -1064,12 +1181,18 @@ pub struct Order {
     /// Payment information for the order.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub payment: ::std::option::Option<OrderPayment>,
+    /// Information about the pre-fulfillment status of an order in the Amazon Autos program. Before fulfillment begins, Amazon asks the seller to confirm whether they intend to fulfill the order, and the seller accepts or rejects the request. For orders outside of Amazon Autos, this object isn't returned.
+    #[serde(
+        rename = "preFulfillment",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub pre_fulfillment: ::std::option::Option<OrderPreFulfillment>,
     /// Financial information about this order.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub proceeds: ::std::option::Option<OrderProceeds>,
     /// Special programs associated with this order that may affect fulfillment or customer experience.
     ///
-    /// **Possible values**: `AMAZON_BAZAAR`, `AMAZON_BUSINESS`, `AMAZON_EASY_SHIP`, `AMAZON_HAUL`, `DELIVERY_BY_AMAZON`, `FBM_SHIP_PLUS`, `INVOICE_BY_AMAZON`, `IN_STORE_PICK_UP`, `PREMIUM`, `PREORDER`, `PRIME`
+    /// **Possible values**: `AMAZON_BAZAAR`, `AMAZON_BUSINESS`, `AMAZON_EASY_SHIP`, `AMAZON_GLOBAL_STORE`, `AMAZON_HAUL`, `DELIVERY_BY_AMAZON`, `FBM_SHIP_PLUS`, `INVOICE_BY_AMAZON`, `IN_STORE_PICK_UP`, `PREMIUM`, `PREORDER`, `PRIME`
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub programs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     /// Information about the person or location where this order should be delivered.
@@ -1159,6 +1282,12 @@ pub struct OrderItem {
     /// A unique identifier for this specific item within the order.
     #[serde(rename = "orderItemId")]
     pub order_item_id: ::std::string::String,
+    /// The customer's payment application for this order item, including how they want to pay and information about each applicant. This object is returned for all payment types, including `CASH`, on orders in the Amazon Autos program.
+    #[serde(
+        rename = "paymentApplication",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub payment_application: ::std::option::Option<PaymentApplication>,
     /// The money that the seller receives from the sale of this specific item.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub proceeds: ::std::option::Option<ItemProceeds>,
@@ -1178,6 +1307,9 @@ pub struct OrderItem {
     /// Tax-related information for this order item.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub tax: ::std::option::Option<ItemTax>,
+    /// Items that the customer traded in toward the purchase of this order item. Only present for orders in the Amazon Autos program, where the list is empty if the customer didn't trade anything in. For orders outside of Amazon Autos, this property isn't returned.
+    #[serde(rename = "tradeIns", skip_serializing_if = "::std::option::Option::is_none")]
+    pub trade_ins: ::std::option::Option<::std::vec::Vec<TradeIn>>,
 }
 /// Information about a physical shipping package, including tracking details. **Note:** Only available for merchant-fulfilled (FBM) orders.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
@@ -1237,6 +1369,15 @@ pub struct OrderPayment {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub payment_executions: ::std::option::Option<::std::vec::Vec<PaymentExecution>>,
+}
+/// Pre-fulfillment details for the order. Contains the order's current pre-fulfillment status.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct OrderPreFulfillment {
+    /// The current pre-fulfillment status of the order.
+    ///
+    /// Known values: `PENDING`, `AWAITING_SELLER_ACTION`, `ACKNOWLEDGED`, `MODIFICATION_LOCKED`, `REJECTED`. Other values may be returned by Amazon.
+    #[serde(rename = "preFulfillmentStatus")]
+    pub pre_fulfillment_status: PreFulfillmentStatus,
 }
 /// The money that the seller receives from the sale of the order.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
@@ -1421,6 +1562,19 @@ pub struct Pagination {
     )]
     pub next_token: ::std::option::Option<::std::string::String>,
 }
+/// The customer's payment application for an order item, including how they want to pay (such as `CASH`, `FINANCE`, or `LEASE`) and information about each applicant. Only available for orders in the Amazon Autos program.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct PaymentApplication {
+    /// The list of applicants on the payment application, including personally identifiable information (PII) such as name, email address, phone number, and address.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub applicants: ::std::option::Option<::std::vec::Vec<Applicant>>,
+    /// The customer's preferred payment type and terms for this order item, such as the finance amount, initial payment, and total amount payable. These are the preferences the customer stated at checkout, not terms approved by a lender.
+    #[serde(
+        rename = "paymentPreferences",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub payment_preferences: ::std::option::Option<PaymentPreferences>,
+}
 /// Payment execution details for an order.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct PaymentExecution {
@@ -1461,6 +1615,99 @@ pub struct PaymentExecution {
     )]
     pub payment_method: ::std::option::Option<::std::string::String>,
 }
+/// The customer's preferred payment type and payment terms for an order item. These are the preferences the customer stated at checkout, not terms approved by a lender.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct PaymentPreferences {
+    /// The contracted annual usage allowance. Present only when `paymentType` is `PCP` or `LEASE`.
+    #[serde(
+        rename = "annualAllowedUsage",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub annual_allowed_usage: ::std::option::Option<UsageMeasurement>,
+    /// The annual percentage rate (APR) applied to this specific order, expressed as a decimal string (for example, `6.9`).
+    #[serde(
+        rename = "customerAnnualPercentRate",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub customer_annual_percent_rate: ::std::option::Option<Decimal>,
+    /// The value of the vehicle at the end of the contract. For `PCP`, this is the Guaranteed Future Value (GFV), the optional final balloon payment the customer can pay to take ownership of the vehicle. For `LEASE`, this is the residual value of the vehicle at the end of the lease. Present only when `paymentType` is `PCP` or `LEASE`.
+    #[serde(
+        rename = "endOfTermValue",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub end_of_term_value: ::std::option::Option<Money>,
+    /// The penalty charged per unit of usage that exceeds the contracted `annualAllowedUsage`, payable at the end of the contract. Present only when `paymentType` is `PCP` or `LEASE`.
+    #[serde(
+        rename = "excessUsageRate",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub excess_usage_rate: ::std::option::Option<Money>,
+    /// The total amount being financed after deducting the initial payment and offsetting any trade-in equity.
+    #[serde(
+        rename = "financeAmount",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub finance_amount: ::std::option::Option<Money>,
+    /// The finance term length, in months (for example, `48`).
+    #[serde(
+        rename = "financeDuration",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub finance_duration: ::std::option::Option<i64>,
+    /// The financing fee disclosed to the customer and applicable to the finance agreement.
+    #[serde(
+        rename = "financingFeeAmount",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub financing_fee_amount: ::std::option::Option<Money>,
+    /// The upfront cash deposit (down payment) the customer intends to pay at the point of sale.
+    #[serde(
+        rename = "initialPaymentAmount",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub initial_payment_amount: ::std::option::Option<Money>,
+    /// The identifier code of the finance provider underwriting the agreement (for example, `BMWFS-UK`).
+    #[serde(
+        rename = "lenderCode",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lender_code: ::std::option::Option<::std::string::String>,
+    /// The fixed monthly installment amount payable over the finance term.
+    #[serde(
+        rename = "monthlyPaymentAmount",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub monthly_payment_amount: ::std::option::Option<Money>,
+    /// The customer's preferred way to pay for the item.
+    ///
+    /// - `CASH`: The customer pays for the purchase in full without a lender. Only `paymentType` is returned. Available in the US and UK.
+    /// - `HP` (Hire Purchase): The customer pays an initial deposit, followed by fixed monthly installments over an agreed term. Ownership transfers to the customer after the final payment. Available in the UK.
+    /// - `PCP` (Personal Contract Purchase): The customer pays smaller monthly installments than with `HP`, followed by a larger final payment at the end of the term. At the end of the term, the customer can pay the final payment to keep the vehicle, return the vehicle, or put any equity toward a new purchase. Available in the UK.
+    /// - `FINANCE`: The customer makes fixed payments over an agreed term. Ownership transfers to the customer after the final payment. Available in the US.
+    /// - `LEASE`: The customer pays to use the vehicle over an agreed term and returns it at the end. Ownership doesn't transfer. Available in the US.
+    ///
+    /// **Possible values**: `CASH`, `HP`, `PCP`, `FINANCE`, `LEASE`
+    #[serde(rename = "paymentType")]
+    pub payment_type: ::std::string::String,
+    /// The advertised annual percentage rate (APR) that at least 51% of applicants are expected to receive, as mandated by the UK Financial Conduct Authority (FCA) under the Consumer Credit (Advertisements) Regulations 2010. Expressed as a decimal string (for example, `7.4`).
+    #[serde(
+        rename = "representativeAnnualPercentRate",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub representative_annual_percent_rate: ::std::option::Option<Decimal>,
+    /// The total cost of credit over the full finance term, including interest and all other fees specific to the finance agreement. Represents the difference between the sum of all payments and the original financed amount.
+    #[serde(
+        rename = "totalFinanceCost",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub total_finance_cost: ::std::option::Option<Money>,
+    /// The total sum the customer is obligated to repay over the full finance term, comprising the principal (financed amount), all interest charges, and any applicable fees.
+    #[serde(
+        rename = "totalPayableAmount",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub total_payable_amount: ::std::option::Option<Money>,
+}
 /// Information about Amazon Points awarded with an item purchase.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct PointsGranted {
@@ -1476,6 +1723,49 @@ pub struct PointsGranted {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub points_number: ::std::option::Option<i64>,
+}
+/// The order's current pre-fulfillment status. Orders move from `PENDING` to `AWAITING_SELLER_ACTION`, and then to `ACKNOWLEDGED` or `REJECTED` based on the seller's response. Pre-fulfillment happens before fulfillment and is tracked separately from `fulfillment.fulfillmentStatus`.
+///
+/// Known values: `PENDING`, `AWAITING_SELLER_ACTION`, `ACKNOWLEDGED`, `MODIFICATION_LOCKED`, `REJECTED`. Other values may be returned by Amazon.
+#[derive(
+    ::serde::Deserialize,
+    ::serde::Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd
+)]
+#[serde(transparent)]
+pub struct PreFulfillmentStatus(pub ::std::string::String);
+impl ::std::ops::Deref for PreFulfillmentStatus {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PreFulfillmentStatus> for ::std::string::String {
+    fn from(value: PreFulfillmentStatus) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::std::string::String> for PreFulfillmentStatus {
+    fn from(value: ::std::string::String) -> Self {
+        Self(value)
+    }
+}
+impl ::std::fmt::Display for PreFulfillmentStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for PreFulfillmentStatus {
+    type Err = ::std::convert::Infallible;
+    fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
+        Ok(Self(value.to_string()))
+    }
 }
 /// Special delivery capabilities available at the shipping address that may affect delivery options and methods.
 ///
@@ -1687,6 +1977,88 @@ pub struct TimeWindow {
     )]
     pub start_time: ::std::option::Option<HourMinute>,
 }
+/// Information about a single trade-in item submitted by the customer toward the purchase of an order item. Trade-ins are only present for orders in the Amazon Autos program.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct TradeIn {
+    /// Information about the physical condition and quality of the trade-in product.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub condition: ::std::option::Option<TradeInCondition>,
+    /// Information about the product being submitted for trade-in.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub product: ::std::option::Option<TradeInProduct>,
+    /// The financial appraisal details for the trade-in product.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub valuation: ::std::option::Option<TradeInValuation>,
+}
+/// Information about the physical condition and quality of a trade-in product.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct TradeInCondition {
+    /// Usage measurements for the trade-in product at the time of valuation.
+    #[serde(
+        rename = "usageReadings",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub usage_readings: ::std::option::Option<::std::vec::Vec<UsageReading>>,
+}
+/// Contains details about the trade-in product.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct TradeInProduct {
+    /// The brand or manufacturer of the trade-in product.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub brand: ::std::option::Option<::std::string::String>,
+    /// Additional identifiers associated with the trade-in product.
+    #[serde(
+        rename = "itemIdentifiers",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub item_identifiers: ::std::option::Option<::std::vec::Vec<ItemIdentifier>>,
+    /// The model name of the trade-in product.
+    #[serde(
+        rename = "modelName",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_name: ::std::option::Option<::std::string::String>,
+    /// The variant designation of the trade-in product.
+    #[serde(
+        rename = "modelVariant",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_variant: ::std::option::Option<::std::string::String>,
+    /// The model year of the trade-in product.
+    #[serde(
+        rename = "modelYear",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub model_year: ::std::option::Option<::std::string::String>,
+}
+/// The financial appraisal details for a trade-in product.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct TradeInValuation {
+    /// The name of the lienholder. Present only when a loan payoff amount exists.
+    #[serde(
+        rename = "lienholderName",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub lienholder_name: ::std::option::Option<::std::string::String>,
+    /// The outstanding loan or finance balance on the trade-in product. Absent when the product is owned outright.
+    #[serde(
+        rename = "loanPayoffAmount",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub loan_payoff_amount: ::std::option::Option<Money>,
+    /// The estimated trade-in value of the product.
+    #[serde(
+        rename = "valuationAmount",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub valuation_amount: ::std::option::Option<Money>,
+    /// The URL to the complete valuation report.
+    #[serde(
+        rename = "valuationUrl",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub valuation_url: ::std::option::Option<::std::string::String>,
+}
 /// The carrier data that determined the transit time, and the source that supplied the data.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct TransitTimeInput {
@@ -1717,6 +2089,27 @@ pub struct TransitTimeInputDetails {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub shipping_service: ::std::option::Option<::std::string::String>,
+}
+/// Specifies the unit of measure and quantity for a usage reading that indicates how much an item has been used.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct UsageMeasurement {
+    /// The specific unit of measurement used to quantify this usage reading.
+    ///
+    /// Known values: `MILES`, `KILOMETERS`, `PERCENT`, `COUNT`. Other values may be returned by Amazon.
+    pub unit: ::std::string::String,
+    /// The numerical quantity or amount of the usage reading in the specified unit.
+    pub value: ::serde_json::Number,
+}
+/// A single usage measurement for the trade-in product.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct UsageReading {
+    /// The recorded value and its unit of measure.
+    pub measurement: UsageMeasurement,
+    /// The type of usage measurement.
+    ///
+    /// **Possible values**: `ODOMETER`, `BATTERY_HEALTH`, `CHARGE_CYCLES`
+    #[serde(rename = "type")]
+    pub type_: ::std::string::String,
 }
 /// Error types.
 pub mod error {

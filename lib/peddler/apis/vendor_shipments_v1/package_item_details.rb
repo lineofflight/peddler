@@ -7,7 +7,7 @@ require "structure"
 module Peddler
   module APIs
     module VendorShipmentsV1
-      # Item details for be provided for every item in shipment at either the item or carton or pallet level, whichever
+      # Item details to be provided for every item in shipment at either the item or carton or pallet level, whichever
       # is appropriate.
       PackageItemDetails = Structure.new do
         # Either expiryDate or mfgDate and expiryAfterDuration are mandatory for perishable items.

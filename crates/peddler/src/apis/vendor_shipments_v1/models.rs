@@ -50,7 +50,7 @@ pub struct Address {
     )]
     pub state_or_region: ::std::option::Option<::std::string::String>,
 }
-/// Indicates the carrier details and their contact informations
+/// Indicates the carrier details and their contact information.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct CarrierDetails {
     /// Code that identifies the carrier for the shipment. The Standard Carrier Alpha Code (SCAC) is a unique two to four letter code used to identify a carrier. Carrier SCAC codes are assigned and maintained by the NMFTA (National Motor Freight Association).
@@ -108,14 +108,14 @@ pub struct CartonReferenceDetails {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub carton_count: ::std::option::Option<i64>,
-    /// Array of reference numbers for the carton that are part of this pallet/shipment. Please provide the cartonSequenceNumber from the 'cartons' segment to refer to that carton's details here.
+    /// Array of reference numbers for the cartons that are part of this pallet or shipment. Provide the `cartonSequenceNumber` from the 'cartons' segment to refer to that carton's details here.
     #[serde(rename = "cartonReferenceNumbers")]
     pub carton_reference_numbers: ::std::vec::Vec<::std::string::String>,
 }
 /// Transport Request pickup date from Vendor Warehouse by Buyer
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct CollectFreightPickupDetails {
-    /// Date on which the carrier is being scheduled to pickup items from vendor warehouse by Byer used for WePay/Collect vendors.
+    /// Date on which the carrier is being scheduled to pickup items from vendor warehouse by the buyer used for WePay/Collect vendors.
     #[serde(
         rename = "carrierAssignmentDate",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -160,7 +160,7 @@ pub struct ContainerItem {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub item_details: ::std::option::Option<ItemDetails>,
-    /// The reference number for the item. Please provide the itemSequenceNumber from the 'items' segment to refer to that item's details here.
+    /// The reference number for the item. Provide the `itemSequenceNumber` from the 'items' segment to refer to that item's details here.
     #[serde(rename = "itemReference")]
     pub item_reference: ::std::string::String,
     /// Total item quantity shipped in this carton/pallet.
@@ -222,7 +222,7 @@ pub struct Containers {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub weight: ::std::option::Option<Weight>,
 }
-/// A decimal number with no loss of precision. Useful when precision loss is unacceptable, as with currencies. Follows RFC7159 for number representation. <br>**Pattern** : `^-?(0|([1-9]\d*))(\.\d+)?([eE][+-]?\d+)?$`.
+/// A decimal number with no loss of precision. Useful when precision loss is unacceptable, as with currencies. Follows RFC7159 for number representation. <br>**Pattern** : `^-?(0|([1-9]\\d*))(\\.\\d+)?([eE][+-]?\\d+)?$`.
 #[derive(
     ::serde::Deserialize,
     ::serde::Serialize,
@@ -321,7 +321,7 @@ impl ::std::convert::From<::std::vec::Vec<Error>> for ErrorList {
         Self(value)
     }
 }
-/// Expiry refers to the collection of dates required  for certain items. These could be either expiryDate or mfgDate and expiryAfterDuration. These are mandatory for perishable items.
+/// Expiry refers to the collection of dates required for certain items. These could be either expiryDate or mfgDate and expiryAfterDuration. These are mandatory for perishable items.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct Expiry {
     /// Duration after manufacturing date during which the product is valid for consumption.
@@ -345,7 +345,7 @@ pub struct Expiry {
         ::chrono::DateTime<::chrono::offset::Utc>,
     >,
 }
-/// The response schema for the GetShipmentDetails operation.
+/// The errors response schema for the `GetShipmentDetails` operation.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct GetShipmentDetailsResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -353,7 +353,7 @@ pub struct GetShipmentDetailsResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub payload: ::std::option::Option<ShipmentDetails>,
 }
-/// The response schema for the GetShipmentLabels operation.
+/// The errors response schema for the `GetShipmentLabels` operation.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct GetShipmentLabels {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -509,7 +509,7 @@ pub struct Item {
     )]
     pub vendor_product_identifier: ::std::option::Option<::std::string::String>,
 }
-/// Item details for be provided for every item in shipment at either the item or carton or pallet level, whichever is appropriate.
+/// Item details to be provided for every item in shipment at either the item or carton or pallet level, whichever is appropriate.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct ItemDetails {
     /// The two-character country code for the country where the product was manufactured or originates. Use ISO 3166-1 alpha-2 format.
@@ -518,7 +518,7 @@ pub struct ItemDetails {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub country_of_origin: ::std::option::Option<ItemDetailsCountryOfOrigin>,
-    /// Expiry refers to the collection of dates required  for certain items. These could be either expiryDate or mfgDate and expiryAfterDuration. These are mandatory for perishable items.
+    /// Expiry refers to the collection of dates required for certain items. These could be either expiryDate or mfgDate and expiryAfterDuration. These are mandatory for perishable items.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub expiry: ::std::option::Option<Expiry>,
     /// Identification of the instructions on how specified item/carton/pallet should be handled.
@@ -627,7 +627,7 @@ impl<'de> ::serde::Deserialize<'de> for ItemDetailsCountryOfOrigin {
 /// Details of item quantity.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct ItemQuantity {
-    /// Amount of units shipped for a specific item at a shipment level. If the item is present only in certain cartons or pallets within the shipment, please provide this at the appropriate carton or pallet level.
+    /// Amount of units shipped for a specific item at a shipment level. If the item is present only in certain cartons or pallets within the shipment, provide this at the appropriate carton or pallet level.
     pub amount: i64,
     #[serde(
         rename = "totalWeight",
@@ -643,7 +643,7 @@ pub struct ItemQuantity {
     #[serde(rename = "unitSize", skip_serializing_if = "::std::option::Option::is_none")]
     pub unit_size: ::std::option::Option<i64>,
 }
-/// Label details as part of the transport label response
+/// Label details included in the transport label response.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct LabelData {
     /// Unique identification of the carrier.
@@ -703,7 +703,7 @@ pub struct Money {
     #[serde(rename = "currencyCode")]
     pub currency_code: ::std::string::String,
 }
-/// Item details for be provided for every item in shipment at either the item or carton or pallet level, whichever is appropriate.
+/// Item details to be provided for every item in shipment at either the item or carton or pallet level, whichever is appropriate.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct PackageItemDetails {
     /// Either expiryDate or mfgDate and expiryAfterDuration are mandatory for perishable items.
@@ -758,7 +758,7 @@ pub struct PackedItems {
 /// The pagination elements required to retrieve the remaining data.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct Pagination {
-    /// A generated string used to pass information to your next request. If NextToken is returned, pass the value of NextToken to the next request. If NextToken is not returned, there are no more shipment items to return.
+    /// A generated string used to pass information to your next request. If `nextToken` is returned, pass the value of the `nextToken` to the next request. If `nextToken` is not returned, there are no more shipment items to return.
     #[serde(
         rename = "nextToken",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -842,7 +842,7 @@ pub struct PurchaseOrders {
     /// A list of the items that are associated to the PO in this transport and their associated details.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub items: ::std::option::Option<::std::vec::Vec<PurchaseOrderItems>>,
-    /// Purchase order numbers involved in this shipment, list all the PO that are involved as part of this shipment.
+    /// The date the purchase order was placed in ISO 8601 date-time format.
     #[serde(
         rename = "purchaseOrderDate",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -900,13 +900,13 @@ pub struct Route {
 /// A list of one or more shipments with respective details.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct Shipment {
-    /// The buyer Reference Number is a unique identifier generated by buyer for all Collect/WePay shipments when you submit a transportation request. This field is mandatory for Collect/WePay shipments.
+    /// The unique identifier generated by the buyer for all Collect/WePay shipments when you submit a transportation request. This field is mandatory for Collect/WePay shipments.
     #[serde(
         rename = "buyerReferenceNumber",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub buyer_reference_number: ::std::option::Option<::std::string::String>,
-    /// Indicates the earliest pickup date for the transportation from vendor warehouse. This information is mandatory to be filled for requesting transportation from Buyer (WePay/Collect).
+    /// The earliest pickup date for transportation from the vendor warehouse. This field is required when you request transportation from the buyer (WePay/Collect).
     #[serde(
         rename = "collectFreightPickupDetails",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -939,7 +939,7 @@ pub struct Shipment {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub import_details: ::std::option::Option<ImportDetails>,
-    /// The date and time of the package label created for the shipment by buyer.
+    /// The date and time of the package label created for the shipment by the buyer.
     #[serde(
         rename = "packageLabelCreateDate",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -947,22 +947,22 @@ pub struct Shipment {
     pub package_label_create_date: ::std::option::Option<
         ::chrono::DateTime<::chrono::offset::Utc>,
     >,
-    /// Indicates the purchase orders involved for the transportation request. This group is an array create 1 for each PO and list their corresponding items. This information is used for deciding the route,truck allocation and storage efficiently. This is a mandatory information for Buyer performing transportation from vendor warehouse (WePay/Collect)
+    /// Indicates the purchase orders involved in the transportation request. This is an array; create one entry for each purchase order and list its corresponding items. This information is used to plan the route, truck allocation, and storage efficiently. It is required when the buyer performs transportation from the vendor warehouse (WePay/Collect).
     #[serde(
         rename = "purchaseOrders",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub purchase_orders: ::std::option::Option<::std::vec::Vec<PurchaseOrders>>,
-    /// Name/Address and tax details of the selling party.
+    /// The name, address, and tax details of the selling party.
     #[serde(rename = "sellingParty")]
     pub selling_party: PartyIdentification,
-    /// Name/Address and tax details of the ship from party.
+    /// The name, address, and tax details of the ship-from party.
     #[serde(rename = "shipFromParty")]
     pub ship_from_party: PartyIdentification,
-    /// Name/Address of the destination warehouse where the shipment is being shipped to.
+    /// The name and address of the destination warehouse where the shipment is shipped.
     #[serde(rename = "shipToParty")]
     pub ship_to_party: PartyIdentification,
-    /// The date and time of the departure of the shipment from the vendor's location. Vendors are requested to send ASNs within 30 minutes of departure from their warehouse/distribution center or at least 6 hours prior to the appointment time at the Buyer destination warehouse, whichever is sooner. Shipped date mentioned in the shipment confirmation should not be in the future.
+    /// The date and time of the departure of the shipment from the vendor's location. Should not be in the future. Vendors send the ASN within 30 minutes of the departure from their warehouse or distribution center, or at least 6 hours prior to the appointment time at the buyer destination warehouse, whichever is sooner.
     #[serde(
         rename = "shipmentConfirmDate",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -970,7 +970,7 @@ pub struct Shipment {
     pub shipment_confirm_date: ::std::option::Option<
         ::chrono::DateTime<::chrono::offset::Utc>,
     >,
-    /// The date and time of the shipment request created by vendor.
+    /// The date and time of the shipment request created by the vendor.
     #[serde(
         rename = "shipmentCreateDate",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -984,13 +984,13 @@ pub struct Shipment {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub shipment_freight_term: ::std::option::Option<::std::string::String>,
-    /// Indicates the shipment measurement details on how many cartons and pallets and the total transportation weight and volume as part of this request. This is a mandatory detail which will help determining the transportation cost, truck allocations and route determination efficiently.
+    /// The shipment measurement details, including the number of cartons and pallets and the total transportation weight and volume. This information is required to determine transportation cost, truck allocation, and route planning.
     #[serde(
         rename = "shipmentMeasurements",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub shipment_measurements: ::std::option::Option<TransportShipmentMeasurements>,
-    /// Indicates the list of current shipment status details and when the last update was received from carrier this is available on shipment Details response.
+    /// A list of shipment status details, including the timestamp of the last carrier update.
     #[serde(
         rename = "shipmentStatusDetails",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -1001,23 +1001,23 @@ pub struct Shipment {
     /// Date on which the transportation request was submitted.
     #[serde(rename = "transactionDate")]
     pub transaction_date: ::chrono::DateTime<::chrono::offset::Utc>,
-    /// Indicates the type of transportation request (for example, `New` or `Cancel`). Each `transactionType` has a unique set of operations and there are corresponding details to be populated for each operation.
+    /// Indicates the type of transportation request (for example, `New` or `Cancel`). Each `transactionType` has a unique set of operations with corresponding details for each operation.
     #[serde(rename = "transactionType")]
     pub transaction_type: ::std::string::String,
-    /// Transportation details this a mandatory information which states delivery date, shipping date and carrier details.
+    /// Transportation details. This is required and includes the delivery date, shipping date, and carrier details.
     #[serde(
         rename = "transportationDetails",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub transportation_details: ::std::option::Option<TransportationDetails>,
-    /// Unique Transportation ID created by Vendor (Should not be used over the last 365 days).
+    /// Unique transportation identifier created by the vendor (Should not be used over the last 365 days).
     #[serde(rename = "vendorShipmentIdentifier")]
     pub vendor_shipment_identifier: ::std::string::String,
 }
 /// A list of one or more shipment confirmations.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct ShipmentConfirmation {
-    /// The Amazon Reference Number is a unique identifier generated by Amazon for all Collect/WePay shipments when you submit  a routing request. This field is mandatory for Collect/WePay shipments.
+    /// The unique identifier generated by Amazon for all Collect/WePay shipments when you submit a routing request. This field is mandatory for Collect/WePay shipments.
     #[serde(
         rename = "amazonReferenceNumber",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -1026,7 +1026,7 @@ pub struct ShipmentConfirmation {
     /// A list of the cartons in this shipment.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub cartons: ::std::option::Option<::std::vec::Vec<Carton>>,
-    /// The date and time on which the shipment is estimated to reach buyer's warehouse. It needs to be an estimate based on the average transit time between ship from location and the destination. The exact appointment time will be provided by the buyer and is potentially not known when creating the shipment confirmation.
+    /// The date and time on which the shipment is estimated to reach the buyer's warehouse. It needs to be an estimate based on the average transit time between ship from location and the destination. The exact appointment time will be provided by the buyer and is potentially not known when creating the shipment confirmation.
     #[serde(
         rename = "estimatedDeliveryDate",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -1043,24 +1043,24 @@ pub struct ShipmentConfirmation {
     /// A list of the pallets in this shipment.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub pallets: ::std::option::Option<::std::vec::Vec<Pallet>>,
-    /// Name/Address and tax details of the selling party.
+    /// The name, address, and tax details of the selling party.
     #[serde(rename = "sellingParty")]
     pub selling_party: PartyIdentification,
-    /// Name/Address and tax details of the ship from party.
+    /// The name, address, and tax details of the ship-from party.
     #[serde(rename = "shipFromParty")]
     pub ship_from_party: PartyIdentification,
-    /// Name/Address of the destination warehouse where the shipment is being shipped to.
+    /// The name and address of the destination warehouse where the shipment is being shipped to.
     #[serde(rename = "shipToParty")]
     pub ship_to_party: PartyIdentification,
     /// Date on which the shipment confirmation was submitted.
     #[serde(rename = "shipmentConfirmationDate")]
     pub shipment_confirmation_date: ::chrono::DateTime<::chrono::offset::Utc>,
-    /// Indicates if this shipment confirmation is the initial confirmation, or intended to replace an already posted shipment confirmation. If replacing an existing shipment confirmation, be sure to provide the identical shipmentIdentifier and sellingParty information as in the previous confirmation.
+    /// Indicates if this shipment confirmation is the initial confirmation, or intended to replace an already posted shipment confirmation. If replacing an existing shipment confirmation, provide the identical `shipmentIdentifier` and `sellingParty` information as the original.
     ///
     /// Known values: `Original`, `Replace`. Other values may be returned by Amazon.
     #[serde(rename = "shipmentConfirmationType")]
     pub shipment_confirmation_type: ::std::string::String,
-    /// Unique shipment ID (not used over the last 365 days).
+    /// Unique shipment identifier (not used over the last 365 days).
     #[serde(rename = "shipmentIdentifier")]
     pub shipment_identifier: ::std::string::String,
     #[serde(
@@ -1102,7 +1102,7 @@ pub struct ShipmentConfirmation {
         TransportationDetailsForShipmentConfirmation,
     >,
 }
-/// The request schema for the GetShipmentDetails operation.
+/// The request schema for the `GetShipmentDetails` operation.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct ShipmentDetails {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1120,7 +1120,7 @@ pub struct ShipmentInformation {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub buyer_reference_number: ::std::option::Option<::std::string::String>,
-    /// Unique Id with  which  the shipment can be tracked for Small Parcels.
+    /// Unique Id with which the shipment can be tracked for Small Parcels.
     #[serde(
         rename = "masterTrackingId",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -1149,13 +1149,13 @@ pub struct ShipmentInformation {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub total_label_count: ::std::option::Option<i64>,
-    /// Vendor Details requesting for Shipment Label
+    /// Vendor details requesting the shipment label.
     #[serde(
         rename = "vendorDetails",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub vendor_details: ::std::option::Option<VendorDetails>,
-    /// Vendor Warehouse ID from where the shipment is scheduled to be picked up by buyer / Carrier.
+    /// Vendor warehouse ID from which the shipment is scheduled to be picked up by the buyer or carrier.
     #[serde(
         rename = "warehouseId",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -1236,7 +1236,7 @@ pub struct Stop {
     )]
     pub location_identification: ::std::option::Option<Location>,
 }
-/// The request schema for the SubmitShipmentConfirmations operation.
+/// The request schema for the `SubmitShipmentConfirmations` operation.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct SubmitShipmentConfirmationsRequest {
     /// A list of one or more shipment confirmations.
@@ -1257,7 +1257,7 @@ pub struct SubmitShipmentConfirmationsResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub payload: ::std::option::Option<TransactionReference>,
 }
-/// The request schema for the SubmitShipments operation.
+/// The request schema for the `SubmitShipments` operation.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct SubmitShipments {
     /// A list of one or more shipments with underlying details.
@@ -1313,7 +1313,7 @@ pub struct TransportLabel {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub label_data: ::std::option::Option<::std::vec::Vec<LabelData>>,
-    /// Indicates the shipment Information details like warehouse and business reference details like ARN, Selling Party detail and Vendor Warehouse details
+    /// Indicates the shipment information, including warehouse and business reference details such as the Amazon reference number (ARN), selling party details, and vendor warehouse details.
     #[serde(
         rename = "shipmentInformation",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -1357,13 +1357,13 @@ pub struct TransportShipmentMeasurements {
 /// Transportation details for this shipment.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct TransportationDetails {
-    /// The Bill of Lading (BOL) number is a unique number assigned to each shipment of goods by the vendor or shipper during the creation of the Bill of Lading. This number must be unique for every shipment and cannot be a date/time or single character. The BOL numer is mandatory in Shipment Confirmation message for FTL and LTL shipments, and must match the paper BOL provided with the shipment. Instead of BOL, an alternative reference number (like Delivery Note Number) for the shipment can also be sent in this field.
+    /// The Bill of Lading (BOL) number is a unique number assigned to each shipment of goods by the vendor or shipper during the creation of the Bill of Lading. This number must be unique for every shipment and cannot be a date/time or single character. The BOL number is mandatory in Shipment Confirmation message for FTL and LTL shipments, and must match the paper BOL provided with the shipment. Instead of BOL, an alternative reference number (like Delivery Note Number) for the shipment can also be sent in this field.
     #[serde(
         rename = "billOfLadingNumber",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub bill_of_lading_number: ::std::option::Option<::std::string::String>,
-    /// Indicates the carrier details and their contact informations
+    /// Indicates the carrier details and their contact information
     #[serde(
         rename = "carrierDetails",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -1408,7 +1408,7 @@ pub struct TransportationDetails {
 /// Transportation details for this shipment.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct TransportationDetailsForShipmentConfirmation {
-    /// The Bill of Lading (BOL) number is a unique number assigned to each shipment of goods by the vendor or shipper during the creation of the Bill of Lading. This number must be unique for every shipment and cannot be a date/time or single character. The BOL numer is mandatory in Shipment Confirmation message for FTL and LTL shipments, and must match the paper BOL provided with the shipment. Instead of BOL, an alternative reference number (like Delivery Note Number) for the shipment can also be sent in this field.
+    /// The Bill of Lading (BOL) number is a unique number assigned to each shipment of goods by the vendor or shipper during the creation of the Bill of Lading. This number must be unique for every shipment and cannot be a date/time or single character. The BOL number is mandatory in Shipment Confirmation message for FTL and LTL shipments, and must match the paper BOL provided with the shipment. Instead of BOL, an alternative reference number (like Delivery Note Number) for the shipment can also be sent in this field.
     #[serde(
         rename = "billOfLadingNumber",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -1420,7 +1420,7 @@ pub struct TransportationDetailsForShipmentConfirmation {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub carrier_scac: ::std::option::Option<::std::string::String>,
-    /// The field also known as PRO number is a unique number assigned by the carrier. It is used to identify and track the shipment that goes out for delivery. This field is mandatory for UA, CA, MX shipment confirmations.
+    /// The field also known as PRO number is a unique number assigned by the carrier. It is used to identify and track the shipment that goes out for delivery. This field is mandatory for US, CA, MX shipment confirmations.
     #[serde(
         rename = "carrierShipmentReferenceNumber",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -1435,19 +1435,19 @@ pub struct TransportationDetailsForShipmentConfirmation {
     )]
     pub transportation_mode: ::std::option::Option<::std::string::String>,
 }
-/// The request schema for the GetShipmentLabels operation.
+/// The request schema for the `GetShipmentLabels` operation.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct TransportationLabels {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub pagination: ::std::option::Option<Pagination>,
-    /// A list of one or more ShipmentLabels.
+    /// A list of one or more shipment labels.
     #[serde(
         rename = "transportLabels",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub transport_labels: ::std::option::Option<::std::vec::Vec<TransportLabel>>,
 }
-/// Vendor Details as part of Label response.
+/// Vendor details included in the label response.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct VendorDetails {
     /// Name/Address and tax details of the selling party.
@@ -1456,7 +1456,7 @@ pub struct VendorDetails {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub selling_party: ::std::option::Option<PartyIdentification>,
-    /// Unique vendor shipment id which is not used in last 365 days
+    /// Unique vendor shipment ID that has not been used in the last 365 days.
     #[serde(
         rename = "vendorShipmentIdentifier",
         skip_serializing_if = "::std::option::Option::is_none"
