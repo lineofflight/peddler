@@ -285,7 +285,7 @@ async fn one_deadline_covers_metadata_and_transfer() {
     .await;
     let started = Instant::now();
     let options = TransferOptions {
-        timeout: Duration::from_millis(600),
+        timeout: Some(Duration::from_millis(600)),
         ..Default::default()
     };
     let download = client(&server.url)
@@ -308,7 +308,7 @@ async fn one_deadline_covers_metadata_and_transfer() {
         .download_report_document(
             "d1",
             TransferOptions {
-                timeout: Duration::from_millis(100),
+                timeout: Some(Duration::from_millis(100)),
                 ..Default::default()
             },
         )
@@ -333,7 +333,7 @@ async fn each_timeout_names_what_ran_out_of_time() {
     })
     .await;
     let options = TransferOptions {
-        timeout: Duration::from_millis(200),
+        timeout: Some(Duration::from_millis(200)),
         ..Default::default()
     };
     let error = client(&server.url)
@@ -760,7 +760,7 @@ async fn one_deadline_covers_create_and_upload() {
             chunks(&[b"x"]),
             UploadOptions {
                 transfer: TransferOptions {
-                    timeout: Duration::from_millis(600),
+                    timeout: Some(Duration::from_millis(600)),
                     ..Default::default()
                 },
                 ..Default::default()
@@ -884,7 +884,7 @@ async fn a_lookup_is_retried_within_the_limit_of_the_whole_download() {
     // limit of the whole download comes first, and the lookup has timed out.
     let server = serve(|_, _, _| throttled(false)).await;
     let options = TransferOptions {
-        timeout: Duration::from_millis(150),
+        timeout: Some(Duration::from_millis(150)),
         ..Default::default()
     };
     let started = Instant::now();

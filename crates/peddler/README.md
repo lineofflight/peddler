@@ -56,7 +56,7 @@ use peddler::{Client, ClientConfig, policy::RetryPolicy};
 use std::time::Duration;
 
 let mut config = ClientConfig::new("https://sellingpartnerapi-eu.amazon.com", "Atza|...");
-config.timeout = Duration::from_secs(60);
+config.timeout = Some(Duration::from_secs(60));
 config.retry = RetryPolicy { max_retries: 3 };
 let client = Client::with_config(config)?;
 ```
@@ -211,13 +211,13 @@ let address = orders_v0::get_order_address(&restricted, params).await?;
 
 ## Retries and timeouts
 
-A client makes one attempt and allows it 30 seconds, unless `ClientConfig` says otherwise. A timeout of zero, or one too long to set a deadline by, is refused with `Error::InvalidRequest` when the client is built.
+A client makes one attempt and sets it no time limit, unless `ClientConfig` says otherwise. The system notices a connection that dies, within about a minute, and the call returns `Error::Timeout`. A server that stays connected and never answers is not noticed: set `timeout` where a call must not wait for one. A timeout of zero, or one too long to set a deadline by, is refused with `Error::InvalidRequest` when the client is built.
 
 `RetryPolicy { max_retries }` is all there is to configure: how often a call is retried, 10 times at most. What is retried and how long each wait is are fixed. The waits are those of Peddler 5 for Ruby.
 
 The client retries a request that Amazon answers with 429, whatever its method: a throttled request was not processed.
 
-It also retries a GET, a HEAD or an OPTIONS that Amazon answers with 500, 502, 503 or 504, that got no response, or that ran past the timeout. The generated operations use GET of these. It never retries another method after these, since Amazon may have processed the request, and a second one could submit a feed or an order twice.
+It also retries a GET, a HEAD or an OPTIONS that Amazon answers with 500, 502, 503 or 504, that got no response, or that ran past the `timeout`. The generated operations use GET of these. It never retries another method after these, since Amazon may have processed the request, and a second one could submit a feed or an order twice.
 
 After a 429, the client waits by the rate Amazon documents for the operation: 1 / rate seconds before the first retry, twice that before the second, and so on, plus up to 0.1 seconds. An operation limited to 0.5 requests a second waits 2, 4 and 8 seconds. One limited to 1 request a minute waits 60, 120 and 240. On a host that starts with `sandbox.`, the first wait is 0.2 seconds, whatever the rate.
 
@@ -241,7 +241,7 @@ If the response has a `Retry-After` header, the client waits as long as it asks 
 
 No wait has a ceiling. An operation limited to 1 request a minute waits 512 minutes before its tenth retry.
 
-The timeout limits each attempt: asking a token source, the request and reading the body. The waits between attempts are not counted, so a call can take far longer than the timeout: 7 minutes for 3 retries at 1 request a minute, and 17 hours for 10. Choose `max_retries` by how long a call may take, or put the call in `tokio::time::timeout`. Dropping the future ends a wait as it ends a request.
+`timeout` limits each attempt: asking a token source, the request and reading the body. The waits between attempts are not counted, so a call can take far longer than the timeout: 7 minutes for 3 retries at 1 request a minute, and 17 hours for 10. Choose `max_retries` by how long a call may take, or put the call in `tokio::time::timeout`. Dropping the future ends a wait as it ends a request.
 
 When the retries run out, the call returns the last response, or `Error::Timeout` or `Error::Transport` if the last attempt got none.
 
@@ -310,7 +310,7 @@ A `Download` reads in one of these ways, each as it arrives:
 | `json(max_bytes)` | the whole document as a `serde_json::Value`, if it is no larger than `max_bytes` |
 | `json_text(max_bytes)` | the whole document as a `String` of valid JSON |
 
-`TransferOptions` holds the `timeout` of the whole transfer (30 seconds), `max_bytes` after decompression (no limit), `max_record_bytes` for a row (1 MiB) and `compression`. `Compression::Auto` decompresses when the reply says `Content-Encoding: gzip`. Use `Compression::Gzip` when the document's metadata says `GZIP`.
+`TransferOptions` holds the `timeout` of the whole transfer (no limit), `max_bytes` after decompression (no limit), `max_record_bytes` for a row (1 MiB) and `compression`. `Compression::Auto` decompresses when the reply says `Content-Encoding: gzip`. Use `Compression::Gzip` when the document's metadata says `GZIP`.
 
 An upload takes a stream of `Bytes` and the content type.
 
@@ -331,7 +331,7 @@ A transfer is never retried and never follows a redirect. A signed URL that answ
 
 ## Workflows
 
-`client.workflows()` ties the Reports, Feeds and Data Kiosk operations to the transfers. It looks a document up by its ID with the client's token, then transfers it. One deadline covers both.
+`client.workflows()` ties the Reports, Feeds and Data Kiosk operations to the transfers. It looks a document up by its ID with the client's token, then transfers it. One `timeout`, if you set it, covers both.
 
 ```rust
 use futures_util::StreamExt;
@@ -350,9 +350,9 @@ if let Some(document_id) = report.report_document_id {
 }
 ```
 
-`wait_for_report`, `wait_for_feed` and `wait_for_query` poll every `interval` (5 seconds) until the job is `DONE`, `CANCELLED` or `FATAL`, and return that response, so check its processing status. They give up after `timeout` (300 seconds) with `WorkflowError::Timeout`. Nothing else is that error: one poll that takes longer than the client's timeout is `WorkflowError::Request(Error::Timeout)`. A poll is retried as the client's policy says, and a wait before a retry ends with the `timeout` of the whole wait.
+`wait_for_report`, `wait_for_feed` and `wait_for_query` poll every `interval` (5 seconds) until the job is `DONE`, `CANCELLED` or `FATAL`, and return that response, so check its processing status. They give up after `timeout` (300 seconds) with `WorkflowError::Timeout`. Nothing else is that error: one poll that takes longer than the client's `timeout`, if it has one, is `WorkflowError::Request(Error::Timeout)`. Without one, a poll that gets no answer ends with the wait. A poll is retried as the client's policy says, and a wait before a retry ends with the `timeout` of the whole wait.
 
-`download_report_document`, `download_feed_document` and `download_query_document` take a document ID and return a `Download`. They decompress a document whose metadata says `GZIP`. The timeout of `TransferOptions` covers the lookup, with its retries and the waits before them, and the transfer. A lookup that runs past it, or past the client's timeout, is `WorkflowError::Request(Error::Timeout)`. A transfer that does is `WorkflowError::Document(documents::Error::Timeout)`, or `documents::Error::Timeout` from the stream once the download has started.
+`download_report_document`, `download_feed_document` and `download_query_document` take a document ID and return a `Download`. They decompress a document whose metadata says `GZIP`. The `timeout` of `TransferOptions` covers the lookup, with its retries and the waits before them, and the transfer. A lookup that runs past it, or past the client's, is `WorkflowError::Request(Error::Timeout)`. A transfer that does is `WorkflowError::Document(documents::Error::Timeout)`, or `documents::Error::Timeout` from the stream once the download has started.
 
 `create_and_upload_feed_document` creates a feed document, uploads your content to it and returns the feed document ID. It doesn't create the feed. Pass the ID to `create_feed`.
 

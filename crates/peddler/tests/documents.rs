@@ -196,6 +196,7 @@ async fn tsv_quoted_newlines_tabs_quotes_empty_fields_and_final_row() {
 async fn byte_and_record_limits_are_independent() {
     // A download has no byte limit of its own.
     assert_eq!(TransferOptions::default().max_bytes, u64::MAX);
+    assert_eq!(TransferOptions::default().timeout, None);
     for (options, expected) in [
         (
             TransferOptions {
@@ -250,7 +251,7 @@ async fn invalid_urls_and_config_are_sanitized() {
             .download(
                 "https://example.com",
                 TransferOptions {
-                    timeout: Duration::ZERO,
+                    timeout: Some(Duration::ZERO),
                     ..Default::default()
                 }
             )
@@ -279,7 +280,7 @@ async fn deadline_covers_body_and_does_not_reset_between_reads() {
         .download(
             &url,
             TransferOptions {
-                timeout: Duration::from_millis(100),
+                timeout: Some(Duration::from_millis(100)),
                 ..Default::default()
             },
         )
@@ -597,7 +598,7 @@ async fn document_deadline_overrides_shorter_api_timeout() {
         .download(
             &url,
             TransferOptions {
-                timeout: Duration::from_millis(500),
+                timeout: Some(Duration::from_millis(500)),
                 ..Default::default()
             },
         )

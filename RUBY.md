@@ -137,7 +137,7 @@ client = Peddler.new(
 
 The client calls it before every attempt of a call, on the thread that makes the call: each operation, each page of a `*_pages` enumerator, each poll of a `wait_for_*` method, and each [retry](#rate-limiting) of those. So a retry minutes later sends a fresh token. Keep it thread-safe.
 
-The time it takes counts against `timeout:`. The timeout can't cut a source short, so one slower than it is waited for, and the attempt has then timed out.
+The time it takes counts against `timeout:`, if you set one. The timeout can't cut a source short, so one slower than it is waited for, and the attempt has then timed out.
 
 In a single process, `token_source` does the same without a cache of your own. It keeps one access token in memory, requests the next one 60 seconds before the old one expires and makes one request at a time, however many threads ask.
 
@@ -171,7 +171,7 @@ lwa = Peddler::LWA.new(
 )
 ```
 
-`Peddler::LWA.new` also takes `timeout:`, the number of seconds each of its requests may take, 30 by default.
+`Peddler::LWA.new` also takes `timeout:`, the number of seconds each of its requests may take. There is no limit by default.
 
 `Peddler::LWA` makes one request per call and keeps nothing. The tokens it returns have `access_token`, `refresh_token`, `token_type`, `expires_in` and `scope`.
 
@@ -225,9 +225,11 @@ orders = response.dig("payload", "Orders")
 
 A parameter value takes what an operation's argument takes: a String, a number, a boolean, a `Peddler::Marketplace`, or an Array of them, which is joined with commas. A method or a path that is not a String raises `ArgumentError`, such as `path must be a String`.
 
-The client takes two options. `timeout:` is the number of seconds each attempt of a call may take, 30 by default. Without `retries:` a call is one attempt. `retries:` is described under [Rate limiting](#rate-limiting). An option that breaks its rule raises `ArgumentError` that names it, such as `retries must be an Integer between 0 and 10`.
+The client takes two options. `timeout:` is the number of seconds each attempt of a call may take. There is no limit by default. Without `retries:` a call is one attempt. `retries:` is described under [Rate limiting](#rate-limiting). An option that breaks its rule raises `ArgumentError` that names it, such as `retries must be an Integer between 0 and 10`.
 
-A call ends early only when Ruby raises in its thread: `Timeout.timeout`, `Thread#raise`, `Thread#kill` or an interrupt. Peddler then cancels the request and closes its connection, or ends the wait before a retry. A signal your program traps and `Thread#wakeup` raise nothing, so the call goes on and a wait is no shorter.
+Set `timeout:` where a call must not hold its thread for long, such as in a web request. Without it, the system notices a connection that dies, within about a minute, and the call raises `Peddler::TimeoutError`. A server that stays connected and never answers is not noticed, and the call waits forever.
+
+Otherwise a call ends early only when Ruby raises in its thread: `Timeout.timeout`, `Thread#raise`, `Thread#kill` or an interrupt. Peddler then cancels the request and closes its connection, or ends the wait before a retry. A signal your program traps and `Thread#wakeup` raise nothing, so the call goes on and a wait is no shorter.
 
 Requests go through the proxy that `HTTPS_PROXY` or `ALL_PROXY` names in the environment, unless `NO_PROXY` lists the host.
 
@@ -399,11 +401,11 @@ A failure that is not an HTTP error response from the API has a class of its own
 | Error | Raised when |
 | --- | --- |
 | `Peddler::TransportError` | A request got no response: DNS, connection or TLS failed. |
-| `Peddler::TimeoutError` | The last attempt of a call ran past its `timeout:`. So did a token request, or the request that looks a document up or creates one. A `Peddler::TransportError`. |
+| `Peddler::TimeoutError` | The last attempt of a call ran past its `timeout:`, or its connection died without a word. So did a token request, or the request that looks a document up or creates one. A `Peddler::TransportError`. |
 | `Peddler::AuthenticationError` | Login with Amazon rejected a token request. Has `status` and `code`, and matches patterns on them. |
 | `Peddler::PaginationError` | A `*_pages` enumerator cannot continue. Has `reason`. |
 | `Peddler::DocumentError` | A document transfer failed, or a document is not what the reader expects. |
-| `Peddler::DocumentTimeoutError` | A document transfer ran past its `timeout:`. A `Peddler::DocumentError`. |
+| `Peddler::DocumentTimeoutError` | A document transfer ran past its `timeout:`, or its connection died without a word. A `Peddler::DocumentError`. |
 | `Peddler::WorkflowError` | A document's metadata is unusable, or a report, feed or query has a status Peddler doesn't know. |
 | `Peddler::WorkflowTimeoutError` | A `wait_for_*` call ran past its own `timeout:`, and nothing else. A `Peddler::WorkflowError`. |
 | `Peddler::ForkError` | A client, a `Peddler::LWA` or a token source created before `fork` is used in the child. |
@@ -523,9 +525,9 @@ end
 | `client.feeds` | `wait_for_feed` | `open_feed_document` | `download_result_feed_document` | `upload_feed_document`, `create_and_upload_feed_document` |
 | `client.data_kiosk` | `wait_for_query` | `open_query_document` | `download_query_document` | |
 
-`wait_for_report`, `wait_for_feed` and `wait_for_query` poll until the job is `DONE`, `CANCELLED` or `FATAL`, and return that response, so check `processing_status`. They take `interval:` (5 seconds) and `timeout:` (300 seconds), and raise `Peddler::WorkflowTimeoutError` when time runs out. A single poll that takes longer than the client's `timeout:` raises `Peddler::TimeoutError`, as any request does. A poll is retried as the client's `retries:` says, and a wait before a retry ends when the time of the whole wait runs out.
+`wait_for_report`, `wait_for_feed` and `wait_for_query` poll until the job is `DONE`, `CANCELLED` or `FATAL`, and return that response, so check `processing_status`. They take `interval:` (5 seconds) and `timeout:` (300 seconds), and raise `Peddler::WorkflowTimeoutError` when time runs out. If the client has a `timeout:`, a single poll that takes longer raises `Peddler::TimeoutError`, as any request does. Without one, a poll that gets no answer lasts until the time of the whole wait runs out. A poll is retried as the client's `retries:` says, and a wait before a retry ends when the time of the whole wait runs out.
 
-Four helpers return a whole document in a response. They allow 600 seconds for a call.
+Four helpers return a whole document in a response, or upload one. They take no `timeout:` and set no limit on the transfer. To set one, use the methods below.
 
 | Helper | Takes |
 | --- | --- |
@@ -561,7 +563,7 @@ Without a block, the `each_` methods return an Enumerator. Numbers with a fracti
 
 | Option | Limits | Default |
 | --- | --- | --- |
-| `timeout:` | the seconds the whole download may take | 30 |
+| `timeout:` | the seconds the whole download may take | none |
 | `max_bytes:` | the size of the document once decompressed | none |
 | `max_record_bytes:` | the memory 1 row may take, its fields included | 1 MiB |
 
@@ -571,7 +573,7 @@ client.reports.open_report_document(report.report_document_id, timeout: 120) do 
 end
 ```
 
-The timeout covers the whole call: looking the document up by its ID, with its retries and the waits before them, then downloading it. A download that runs past it raises `Peddler::DocumentTimeoutError`. If looking the document up takes that long, it raises `Peddler::TimeoutError`, as any request does.
+`timeout:` covers the whole call: looking the document up by its ID, with its retries and the waits before them, then downloading it. A download that runs past it raises `Peddler::DocumentTimeoutError`. If looking the document up takes that long, it raises `Peddler::TimeoutError`, as any request does.
 
 An option that breaks its rule raises `ArgumentError` that names it, such as `max_bytes must be a positive Integer that fits in 64 bits`. An unknown one raises `unknown option: the options are timeout, compression, max_bytes and max_record_bytes`. An upload and a wait name a bad option in the same way.
 
@@ -610,7 +612,7 @@ report.summary.messages_accepted # => 2
 
 An upload declares its length when it can tell it: a String, and a source that answers `size`, such as a File or a StringIO, are sent with `Content-Length`. For another source, pass `content_length:` with the number of bytes it holds. Without one, the body is sent chunked. This holds for `upload_feed_document` and `upload_document` too.
 
-If creating the feed document takes longer than the upload's `timeout:` (30 seconds), it raises `Peddler::TimeoutError`. If the upload does, it raises `Peddler::DocumentTimeoutError`. Creating the document is retried as the client's `retries:` says, which for a write means after a 429 only. The upload is never retried.
+`create_and_upload_feed_document` takes `timeout:` too, for both requests, with no limit by default. If creating the feed document takes longer than that, it raises `Peddler::TimeoutError`. If the upload does, it raises `Peddler::DocumentTimeoutError`. Creating the document is retried as the client's `retries:` says, which for a write means after a 429 only. The upload is never retried.
 
 ### Signed URLs
 

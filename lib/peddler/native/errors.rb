@@ -9,7 +9,8 @@ module Peddler
   # The message never holds a URL, a token or an argument.
   class TransportError < StandardError; end
 
-  # A request that took longer than the timeout of the client, or of Peddler::LWA
+  # A request that took longer than the `timeout:` of the client, or of Peddler::LWA, or whose connection died
+  # without a word
   #
   # The request that looks a document up by its ID, or creates a feed document, raises this too.
   class TimeoutError < TransportError; end
@@ -67,7 +68,7 @@ module Peddler
   # A signed URL that answers outside 2xx raises Peddler::Error, not this.
   class DocumentError < StandardError; end
 
-  # A download or an upload that ran past its `timeout:`
+  # A download or an upload that ran past its `timeout:`, or whose connection died without a word
   class DocumentTimeoutError < DocumentError; end
 
   # A wait or a document helper that got an answer it can't use: a processing status Peddler doesn't know, or
@@ -76,7 +77,8 @@ module Peddler
 
   # A `wait_for_report`, `wait_for_feed` or `wait_for_query` that ran past its own `timeout:`
   #
-  # Nothing else raises it. A poll that takes longer than the client's timeout raises Peddler::TimeoutError.
+  # Nothing else raises it. A poll that takes longer than the client's `timeout:`, if it has one, raises
+  # Peddler::TimeoutError.
   class WorkflowTimeoutError < WorkflowError; end
 
   # Raised after the last good page when a following page can't be requested.

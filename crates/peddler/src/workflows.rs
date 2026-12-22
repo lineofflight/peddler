@@ -2,13 +2,13 @@
 //!
 //! Metadata requests use the generated operations, so they carry the client's access
 //! token and follow its retry policy. Signed document transfers use the
-//! credential-free document client. Each helper takes one explicit total deadline
-//! (`TransferOptions::timeout`, `UploadOptions::transfer.timeout` or
-//! `WaitOptions::timeout`), measured from the call. Time spent on metadata is
-//! deducted before the transfer starts, so the transfer receives the remainder.
-//! The deadline also covers reading the downloaded body, and the waits between the
-//! attempts of a metadata request the client retries: a wait that would outlast the
-//! deadline ends there, and the helper has timed out.
+//! credential-free document client. A wait has one total deadline, set by
+//! `WaitOptions::timeout`. A transfer has none unless `TransferOptions::timeout` or
+//! `UploadOptions::transfer.timeout` sets one. A deadline is measured from the call.
+//! Time spent on metadata is deducted before the transfer starts, so the transfer
+//! receives the remainder. The deadline also covers reading the downloaded body, and
+//! the waits between the attempts of a metadata request the client retries: a wait
+//! that would outlast the deadline ends there, and the helper has timed out.
 //!
 //! No helper retries a transfer or submits a feed. Creating a feed document is
 //! retried as the client retries any write: after a 429 only, which made no
@@ -28,7 +28,7 @@ use bytes::Bytes;
 use futures_util::Stream;
 use serde::de::DeserializeOwned;
 use std::{fmt, future::Future, time::Duration};
-use tokio::time::{Instant, sleep_until, timeout_at};
+use tokio::time::{Instant, sleep_until};
 
 /// What a workflow helper fetches or waits for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,7 +66,7 @@ pub struct FeedDocumentTarget {
     pub document_id: String,
     url: String,
     content_type: String,
-    deadline: Instant,
+    deadline: Option<Instant>,
 }
 impl fmt::Debug for FeedDocumentTarget {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -77,7 +77,7 @@ impl fmt::Debug for FeedDocumentTarget {
 }
 impl FeedDocumentTarget {
     /// Upload to the signed URL with the Content-Type given at creation, within
-    /// the time left of the deadline that began at creation. The source is first
+    /// the time left of the deadline that began at creation, if any. The source is first
     /// polled here, never before valid metadata exists. Not retried. A reply outside
     /// 2xx is [`documents::Error::Rejected`] in [`WorkflowError::Upload`].
     pub async fn upload<S, E>(
@@ -101,8 +101,7 @@ impl FeedDocumentTarget {
             error,
         };
         options.content_type = content_type;
-        options.transfer.timeout =
-            remaining(deadline).ok_or_else(|| failed(documents::Error::Timeout))?;
+        options.transfer.timeout = transfer_time(deadline).map_err(failed)?;
         client.upload(&url, source, options).await.map_err(failed)
     }
 }
@@ -114,7 +113,8 @@ pub enum WorkflowError {
     InvalidConfig,
     /// Metadata request failed before an HTTP response. A lookup whose last attempt
     /// takes longer than the client's timeout, or that takes longer than the deadline
-    /// of its call with its retries, is [`ClientError::Timeout`] here.
+    /// of its call with its retries, is [`ClientError::Timeout`] here. So is a poll that
+    /// takes longer than the client's timeout.
     Request(ClientError),
     /// Metadata response had an unexpected status. Raw response retained.
     Http(Response),
@@ -124,8 +124,9 @@ pub enum WorkflowError {
     Status,
     /// Metadata names a compression algorithm other than GZIP.
     UnsupportedCompression,
-    /// A wait ran past its own timeout. Nothing else is this: a request that times
-    /// out is [`Self::Request`], a transfer [`Self::Document`] or [`Self::Upload`].
+    /// A wait ran past its own timeout, also when a poll got no answer until then.
+    /// Nothing else is this: a request that times out is [`Self::Request`], a transfer
+    /// [`Self::Document`] or [`Self::Upload`].
     Timeout,
     /// Download failed to start, ran out of time, or its signed URL answered outside
     /// 2xx.
@@ -236,18 +237,24 @@ fn remaining(deadline: Instant) -> Option<Duration> {
     let left = deadline.saturating_duration_since(Instant::now());
     (!left.is_zero()).then_some(left)
 }
+/// What a deadline leaves a transfer, as its timeout. One without a deadline has none.
+fn transfer_time(deadline: Option<Instant>) -> Result<Option<Duration>, documents::Error> {
+    deadline
+        .map(|deadline| remaining(deadline).ok_or(documents::Error::Timeout))
+        .transpose()
+}
 /// One metadata request under the deadline, or `late` when the deadline comes first.
 /// The reply must carry exactly `status` and decode. The model comes with the
 /// response it was read from.
 async fn metadata<T: DeserializeOwned>(
-    deadline: Instant,
+    deadline: Option<Instant>,
     late: WorkflowError,
     status: u16,
     call: impl Future<Output = Result<TypedResponse<T>, ClientError>>,
 ) -> Result<(T, TypedResponse<T>), WorkflowError> {
-    let typed = timeout_at(deadline, call)
+    let typed = crate::within(deadline, call)
         .await
-        .map_err(|_| late)?
+        .ok_or(late)?
         .map_err(request_error)?;
     if typed.raw.status != status {
         return Err(WorkflowError::Http(typed.into_raw()));
@@ -256,9 +263,9 @@ async fn metadata<T: DeserializeOwned>(
     Ok((model, typed))
 }
 /// The request that looks up or creates a document. Past the deadline of the whole
-/// call it has timed out as a request does.
+/// call, if it has one, it has timed out as a request does.
 async fn lookup<T: DeserializeOwned>(
-    deadline: Instant,
+    deadline: Option<Instant>,
     status: u16,
     call: impl Future<Output = Result<TypedResponse<T>, ClientError>>,
 ) -> Result<(T, TypedResponse<T>), WorkflowError> {
@@ -432,7 +439,7 @@ impl Workflows {
     }
 
     /// Only create the feed document. `options` are validated and their transfer
-    /// timeout starts the one total deadline, shared with the later
+    /// timeout, if any, starts the one total deadline, shared with the later
     /// [`FeedDocumentTarget::upload`]. Create is retried as the client retries a
     /// write, after a 429 only, and `createFeed` is not called. The signed URL stays
     /// private to the returned target.
@@ -469,13 +476,13 @@ impl Workflows {
         })
     }
 
-    fn start(options: &TransferOptions) -> Result<Instant, WorkflowError> {
+    fn start(options: &TransferOptions) -> Result<Option<Instant>, WorkflowError> {
         options.deadline().map_err(|_| WorkflowError::InvalidConfig)
     }
 
     async fn transfer(
         &self,
-        deadline: Instant,
+        deadline: Option<Instant>,
         mut options: TransferOptions,
         url: &str,
         declared: Option<Compression>,
@@ -487,8 +494,7 @@ impl Workflows {
             options.compression = compression;
         }
         documents::check_url(url).map_err(|_| WorkflowError::Metadata)?;
-        options.timeout =
-            remaining(deadline).ok_or(WorkflowError::Document(documents::Error::Timeout))?;
+        options.timeout = transfer_time(deadline).map_err(WorkflowError::Document)?;
         self.client
             .documents()
             .download(url, options)
@@ -514,7 +520,7 @@ where
     loop {
         // A late timer wake must not start one more poll after the deadline.
         remaining(deadline).ok_or(WorkflowError::Timeout)?;
-        let (value, typed) = metadata(deadline, WorkflowError::Timeout, 200, fetch()).await?;
+        let (value, typed) = metadata(Some(deadline), WorkflowError::Timeout, 200, fetch()).await?;
         match status(&value).as_str() {
             "DONE" | "CANCELLED" | "FATAL" => return Ok(typed),
             "IN_QUEUE" | "IN_PROGRESS" => {}

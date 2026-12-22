@@ -415,7 +415,8 @@ struct Config {
     base_url: String,
     /// Absent when the engine asks a token source before each attempt.
     access_token: Option<String>,
-    timeout: f64,
+    /// Absent for no limit.
+    timeout: Option<f64>,
     retries: u32,
     /// How the gem identifies itself to the Selling Partner API. Without one, requests
     /// carry the pool's.
@@ -428,7 +429,7 @@ impl Config {
         // engine that has no source to ask has no token to send and fails closed.
         let source = TokenSource::new(hook::token);
         let mut config = ClientConfig::new(self.base_url.clone(), source);
-        config.timeout = timeout(self.timeout)?;
+        config.timeout = self.timeout.map(timeout).transpose()?;
         config.retry = RetryPolicy {
             max_retries: self.retries,
         };

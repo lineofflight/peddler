@@ -49,10 +49,13 @@ impl LwaEngine {
         ruby: &Ruby,
         client_id: String,
         client_secret: String,
-        timeout: f64,
+        timeout: Option<f64>,
         endpoint: String,
     ) -> Result<Self, Error> {
-        let timeout = super::timeout(timeout).map_err(|message| argument_error(ruby, message))?;
+        let timeout = timeout
+            .map(super::timeout)
+            .transpose()
+            .map_err(|message| argument_error(ruby, message))?;
         let shared = shared(ruby)?;
         // Ruby checked the credentials, and the timeout is checked above, which leaves the
         // endpoint.

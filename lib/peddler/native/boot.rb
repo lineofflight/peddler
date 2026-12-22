@@ -16,7 +16,7 @@ module Peddler
       Engine.from_config(config)
     end
 
-    #: (String client_id, String client_secret, Integer | Float timeout, String endpoint) -> LwaEngine
+    #: (String client_id, String client_secret, (Integer | Float)? timeout, String endpoint) -> LwaEngine
     def self.lwa_engine(client_id, client_secret, timeout, endpoint)
       LwaEngine.new(client_id, client_secret, timeout, endpoint)
     end
@@ -49,11 +49,11 @@ module Peddler
       (value.is_a?(Integer) || value.is_a?(Float)) && value.finite? && value > 0 && value <= Float::MAX
     end
 
-    # A timeout as it is, or the error that names it. The native layer refuses what is left: one too short or
-    # too long to keep.
-    #: (untyped value) -> (Integer | Float)
+    # A timeout as it is, or the error that names it. nil is no limit. The native layer refuses what is left: one too
+    # short or too long to keep.
+    #: (untyped value) -> (Integer | Float)?
     def self.timeout(value)
-      raise ArgumentError, "timeout must be a positive number of seconds" unless positive_seconds?(value)
+      raise ArgumentError, "timeout must be a positive number of seconds" unless value.nil? || positive_seconds?(value)
 
       value
     end

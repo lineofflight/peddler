@@ -82,7 +82,7 @@ module Peddler
     end
 
     def test_a_bad_timeout_or_retries_is_named_with_its_rule
-      [0, -1, "30", nil, Float::NAN, Float::INFINITY, 1e-12, 1e30, 10**400].each do |timeout|
+      [0, -1, "30", false, Float::NAN, Float::INFINITY, 1e-12, 1e30, 10**400].each do |timeout|
         error = assert_raises(ArgumentError, timeout.inspect) { Client.new(region: "eu-west-1", access_token: "token", timeout: timeout) }
 
         assert_equal("timeout must be a positive number of seconds", error.message)
@@ -93,6 +93,13 @@ module Peddler
         assert_equal("retries must be an Integer between 0 and 10", error.message)
       end
       assert_instance_of(Client, Client.new(region: "eu-west-1", access_token: "token", timeout: 0.5, retries: 10))
+    end
+
+    def test_no_timeout_is_no_limit
+      assert_nil(config(region: "eu-west-1", access_token: "token").fetch("timeout"))
+      assert_nil(config(region: "eu-west-1", access_token: "token", timeout: nil).fetch("timeout"))
+      assert_instance_of(Client, Client.new(region: "eu-west-1", access_token: "token", timeout: nil))
+      assert_instance_of(LWA, LWA.new(client_id: "id", client_secret: "secret", timeout: nil))
     end
 
     def test_requires_an_access_token

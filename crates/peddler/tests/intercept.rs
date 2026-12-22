@@ -285,7 +285,7 @@ fn lwa(script: &Script) -> LwaClient {
         "id",
         "client-secret",
         "https://api.amazon.com/auth/o2/token",
-        Duration::from_secs(5),
+        Some(Duration::from_secs(5)),
     )
     .unwrap()
 }

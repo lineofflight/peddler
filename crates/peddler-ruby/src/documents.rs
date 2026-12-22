@@ -71,11 +71,11 @@ impl Config {
     pub(super) fn parse(ruby: &Ruby, json: &str) -> Result<TransferOptions, Error> {
         let value: Self =
             serde_json::from_str(json).map_err(|_| error(ruby, DocumentError::InvalidConfig))?;
-        let mut options = TransferOptions::default();
-        if let Some(timeout) = value.timeout {
-            options.timeout =
-                super::timeout(timeout).map_err(|message| argument_error(ruby, message))?;
-        }
+        let timeout = value.timeout.map(super::timeout).transpose();
+        let mut options = TransferOptions {
+            timeout: timeout.map_err(|message| argument_error(ruby, message))?,
+            ..TransferOptions::default()
+        };
         if let Some(compression) = value.compression {
             options.compression = match compression.as_str() {
                 "auto" => Compression::Auto,

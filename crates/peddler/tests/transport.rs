@@ -268,7 +268,7 @@ fn rejects_invalid_origins_tokens_and_zero_timeout() {
             Error::InvalidRequest
         );
         let mut config = peddler::ClientConfig::new("https://example.com", TOKEN);
-        config.timeout = timeout;
+        config.timeout = Some(timeout);
         assert_eq!(
             Client::with_config(config).unwrap_err(),
             Error::InvalidRequest

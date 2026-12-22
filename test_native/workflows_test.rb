@@ -289,7 +289,7 @@ class WorkflowsTest < NativeTest
     end
   end
 
-  def test_helpers_allow_600_seconds_for_the_whole_call
+  def test_helpers_set_no_limit
     seen = []
     config = Peddler::Native::TransferConfig.method(:json)
     handler = lambda do |path, base|
@@ -309,7 +309,7 @@ class WorkflowsTest < NativeTest
       end
     end
 
-    assert_equal([{ timeout: 600 }] * 4, seen)
+    assert_equal([{}] * 4, seen)
   end
 
   def test_wait_polls_until_done_with_integer_and_float_options

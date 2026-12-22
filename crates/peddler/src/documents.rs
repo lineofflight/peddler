@@ -9,7 +9,7 @@
 //! Synchronous parsing checks deadline expiry after completion; it cannot preempt
 //! CPU work. GZIP consumes every member and validates trailing input.
 
-use crate::{Pool, intercept, url};
+use crate::{Pool, intercept, limited, url, within};
 use async_compression::tokio::bufread::GzipDecoder;
 use bytes::Bytes;
 use encoding_rs::{Decoder, DecoderResult, Encoding};
@@ -29,7 +29,7 @@ use std::{
 };
 use tokio::{
     io::{AsyncRead, AsyncReadExt, BufReader},
-    time::{Instant, timeout_at},
+    time::Instant,
 };
 use tokio_util::io::StreamReader;
 
@@ -52,7 +52,7 @@ pub enum Error {
     UnsupportedEncoding,
     /// The charset of a TSV document, or the one the caller named, isn't known.
     UnsupportedCharset,
-    /// The transfer ran past its timeout.
+    /// The transfer ran past its timeout, or the system gave up on its connection.
     Timeout,
     /// The request couldn't be sent or the body couldn't be read.
     Transport,
@@ -122,12 +122,13 @@ pub enum Compression {
     /// GZIP metadata. Also a gzip header means the same single layer.
     Gzip,
 }
-/// The timeout and limits of a transfer. The default allows 30 seconds, any size, and
-/// 1 MiB a record.
+/// The timeout and limits of a transfer. The default has no timeout and allows any size,
+/// and 1 MiB a record.
 #[derive(Clone, Debug)]
 pub struct TransferOptions {
-    /// One deadline for the whole transfer, the body included.
-    pub timeout: Duration,
+    /// One deadline for the whole transfer, the body included. There is none unless the
+    /// caller sets one.
+    pub timeout: Option<Duration>,
     /// How a download is decompressed.
     pub compression: Compression,
     /// Ceiling on decompressed bytes, independently of Content-Length. There is none
@@ -141,7 +142,7 @@ pub const MAX_RESPONSE_BYTES: usize = 64 << 10;
 impl Default for TransferOptions {
     fn default() -> Self {
         Self {
-            timeout: Duration::from_secs(30),
+            timeout: None,
             compression: Compression::Auto,
             max_bytes: u64::MAX,
             max_record_bytes: 1 << 20,
@@ -149,11 +150,14 @@ impl Default for TransferOptions {
     }
 }
 impl TransferOptions {
-    pub(crate) fn deadline(&self) -> Result<Instant, Error> {
+    /// The deadline of a transfer that starts now, if it has a timeout.
+    pub(crate) fn deadline(&self) -> Result<Option<Instant>, Error> {
         if self.max_bytes == 0 || self.max_record_bytes == 0 {
             return Err(Error::InvalidConfig);
         }
-        crate::deadline(self.timeout).ok_or(Error::InvalidConfig)
+        self.timeout
+            .map(|timeout| crate::deadline(timeout).ok_or(Error::InvalidConfig))
+            .transpose()
     }
 }
 
@@ -212,7 +216,7 @@ pub struct Download {
     headers: HeaderMap,
     body: DocumentStream<Bytes>,
     options: TransferOptions,
-    deadline: Instant,
+    deadline: Option<Instant>,
 }
 impl fmt::Debug for Download {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -458,19 +462,19 @@ impl DocumentClient {
     pub async fn download(&self, url: &str, options: TransferOptions) -> Result<Download, Error> {
         let deadline = options.deadline()?;
         let url = signed_url(url)?;
-        let request = self.pool.http.get(url).timeout(options.timeout);
+        let request = limited(self.pool.http.get(url), options.timeout);
         if let Some(interceptor) = self.pool.interceptor() {
             let request = request.build().map_err(transport)?;
-            let reply = timeout_at(deadline, self.pool.intercepted(interceptor, request))
+            let reply = within(deadline, self.pool.intercepted(interceptor, request))
                 .await
-                .map_err(|_| Error::Timeout)??;
+                .ok_or(Error::Timeout)??;
             let (status, headers, body) = accepted_reply(reply)?;
             let source = futures_util::stream::iter([Ok::<_, io::Error>(Bytes::from(body))]);
             return document(status, headers, source, options, deadline);
         }
-        let response = timeout_at(deadline, request.send())
+        let response = within(deadline, request.send())
             .await
-            .map_err(|_| Error::Timeout)?
+            .ok_or(Error::Timeout)?
             .map_err(transport)?;
         let response = accepted(response, deadline).await?;
         let status = response.status().as_u16();
@@ -499,9 +503,9 @@ impl DocumentClient {
         let mut source = Box::pin(source);
         // A zero Content-Length may prevent HTTP from polling the body at all.
         if options.content_length == Some(0) {
-            while let Some(chunk) = timeout_at(deadline, source.next())
+            while let Some(chunk) = within(deadline, source.next())
                 .await
-                .map_err(|_| Error::Timeout)?
+                .ok_or(Error::Timeout)?
             {
                 let chunk = chunk.map_err(|_| Error::UploadSource)?;
                 if !chunk.is_empty() {
@@ -519,9 +523,9 @@ impl DocumentClient {
         let body = async_stream::stream! {
             let fail = |error: Error| -> Result<Bytes, Error> { let _ = failed.set(error.clone()); Err(error) };
             loop {
-                let next = match timeout_at(deadline, source.next()).await {
-                    Ok(next) => next,
-                    Err(_) => { yield fail(Error::Timeout); break; }
+                let Some(next) = within(deadline, source.next()).await else {
+                    yield fail(Error::Timeout);
+                    break;
                 };
                 match next {
                     Some(Ok(chunk)) => {
@@ -533,12 +537,12 @@ impl DocumentClient {
                         // checking the source's final EOF. Hold only this chunk.
                         if length == Some(total) {
                             let final_error = loop {
-                                match timeout_at(deadline, source.next()).await {
-                                    Err(_) => break Some(Error::Timeout),
-                                    Ok(Some(Err(_))) => break Some(Error::UploadSource),
-                                    Ok(Some(Ok(extra))) if !extra.is_empty() => break Some(Error::LengthMismatch),
-                                    Ok(Some(Ok(_))) => {},
-                                    Ok(None) => break None,
+                                match within(deadline, source.next()).await {
+                                    None => break Some(Error::Timeout),
+                                    Some(Some(Err(_))) => break Some(Error::UploadSource),
+                                    Some(Some(Ok(extra))) if !extra.is_empty() => break Some(Error::LengthMismatch),
+                                    Some(Some(Ok(_))) => {},
+                                    Some(None) => break None,
                                 }
                             };
                             if let Some(error) = final_error { yield fail(error); break; }
@@ -557,12 +561,10 @@ impl DocumentClient {
                 }
             }
         };
-        let mut request = self
-            .pool
-            .http
-            .put(url)
-            .headers(headers)
-            .timeout(options.transfer.timeout);
+        let mut request = limited(
+            self.pool.http.put(url).headers(headers),
+            options.transfer.timeout,
+        );
         if let Some(length) = options.content_length {
             request = request.header(CONTENT_LENGTH, length);
         }
@@ -575,9 +577,9 @@ impl DocumentClient {
                 whole.extend_from_slice(&chunk?);
             }
             let request = request.body(whole).build().map_err(transport)?;
-            let reply = timeout_at(deadline, self.pool.intercepted(interceptor, request))
+            let reply = within(deadline, self.pool.intercepted(interceptor, request))
                 .await
-                .map_err(|_| Error::Timeout)??;
+                .ok_or(Error::Timeout)??;
             let (status, headers, mut body) = accepted_reply(reply)?;
             body.truncate(MAX_RESPONSE_BYTES);
             return Ok(UploadResponse {
@@ -587,9 +589,9 @@ impl DocumentClient {
             });
         }
         let request = request.body(reqwest::Body::wrap_stream(body));
-        let result = timeout_at(deadline, request.send())
+        let result = within(deadline, request.send())
             .await
-            .map_err(|_| Error::Timeout)?;
+            .ok_or(Error::Timeout)?;
         if let Some(error) = failure.get() {
             return Err(error.clone());
         }
@@ -613,8 +615,8 @@ pub(crate) fn check_url(text: &str) -> Result<(), Error> {
     signed_url(text).map(|_| ())
 }
 /// Validate everything about an upload that does not need the source or network,
-/// and start its deadline.
-pub(crate) fn check_upload(options: &UploadOptions) -> Result<Instant, Error> {
+/// and start its deadline, if it has a timeout.
+pub(crate) fn check_upload(options: &UploadOptions) -> Result<Option<Instant>, Error> {
     let deadline = options.transfer.deadline()?;
     upload_headers(options)?;
     Ok(deadline)
@@ -706,8 +708,8 @@ async fn give_way() {
     })
     .await;
 }
-fn check_deadline(deadline: Instant) -> Result<(), Error> {
-    if Instant::now() >= deadline {
+fn check_deadline(deadline: Option<Instant>) -> Result<(), Error> {
+    if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
         Err(Error::Timeout)
     } else {
         Ok(())
@@ -715,7 +717,7 @@ fn check_deadline(deadline: Instant) -> Result<(), Error> {
 }
 fn read_chunks(
     mut reader: Pin<Box<dyn AsyncRead + Send>>,
-    deadline: Instant,
+    deadline: Option<Instant>,
     ceiling: u64,
     gzip: bool,
 ) -> DocumentStream<Bytes> {
@@ -726,7 +728,7 @@ fn read_chunks(
             check_deadline(deadline)?;
             // Read at most remaining + 1, detecting overflow without allocating it.
             let available = (ceiling.saturating_sub(total)).saturating_add(1).min(buffer.len() as u64) as usize;
-            let result = timeout_at(deadline, reader.read(&mut buffer[..available])).await.map_err(|_| Error::Timeout)?;
+            let result = within(deadline, reader.read(&mut buffer[..available])).await.ok_or(Error::Timeout)?;
             let read = result.map_err(|error| {
                 error.get_ref().and_then(|inner| inner.downcast_ref::<Error>()).cloned().unwrap_or(if gzip { Error::Compression } else { Error::Transport })
             })?;
@@ -744,7 +746,7 @@ fn document(
     headers: HeaderMap,
     source: impl Stream<Item = io::Result<Bytes>> + Send + 'static,
     options: TransferOptions,
-    deadline: Instant,
+    deadline: Option<Instant>,
 ) -> Result<Download, Error> {
     let gzip = encoding(&headers, options.compression)?;
     let reader = StreamReader::new(source);
@@ -782,7 +784,7 @@ fn accepted_reply(reply: crate::Response) -> Result<(u16, HeaderMap, Vec<u8>), E
 /// The response if its status is inside 2xx. Otherwise the rejection.
 async fn accepted(
     response: reqwest::Response,
-    deadline: Instant,
+    deadline: Option<Instant>,
 ) -> Result<reqwest::Response, Error> {
     if response.status().is_success() {
         return Ok(response);
@@ -799,15 +801,15 @@ async fn accepted(
 /// The first `MAX_RESPONSE_BYTES` of a body, raw.
 async fn bounded_response(
     response: reqwest::Response,
-    deadline: Instant,
+    deadline: Option<Instant>,
 ) -> Result<Vec<u8>, Error> {
     let mut stream = response.bytes_stream();
     let mut body = Vec::new();
     loop {
         check_deadline(deadline)?;
-        let chunk = timeout_at(deadline, stream.next())
+        let chunk = within(deadline, stream.next())
             .await
-            .map_err(|_| Error::Timeout)?
+            .ok_or(Error::Timeout)?
             .transpose()
             .map_err(transport)?;
         let Some(chunk) = chunk else {
@@ -888,7 +890,7 @@ mod tests {
                 Ok(Bytes::from_static(b"{\"a\":1}\n")),
             ])),
             options: TransferOptions::default(),
-            deadline: Instant::now() + Duration::from_secs(30),
+            deadline: None,
         };
         let mut rows = download.into_jsonl();
         assert!(rows.next().now_or_never().is_none());
@@ -908,7 +910,7 @@ mod tests {
                 Ok(Bytes::from_static(b"a\tb\n")),
             ])),
             options: TransferOptions::default(),
-            deadline: Instant::now() + Duration::from_secs(30),
+            deadline: None,
         };
         let mut rows = download.into_tsv();
         assert!(rows.next().now_or_never().is_none());

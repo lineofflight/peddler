@@ -163,7 +163,7 @@ async fn the_timeout_limits_each_attempt_and_not_the_waits_between_them() {
     let slow = |status| http(status, "", b"{}").delayed(Duration::from_millis(80));
     let api = replies(vec![slow(429), slow(429), slow(429), slow(200)]).await;
     let mut c = retrying(api.url.clone(), 3);
-    c.timeout = Duration::from_millis(250);
+    c.timeout = Some(Duration::from_millis(250));
     let client = Client::with_config(c).unwrap();
     let started = Instant::now();
     assert_eq!(
@@ -177,7 +177,7 @@ async fn the_timeout_limits_each_attempt_and_not_the_waits_between_them() {
     // An attempt that takes longer than the timeout is cut off. A write is not sent again.
     let api = replies(vec![http(200, "", b"{}").delayed(Duration::from_secs(5))]).await;
     let mut c = retrying(api.url.clone(), 3);
-    c.timeout = Duration::from_millis(50);
+    c.timeout = Some(Duration::from_millis(50));
     let client = Client::with_config(c).unwrap();
     let started = Instant::now();
     assert_eq!(
@@ -296,7 +296,7 @@ async fn a_failing_token_source_is_the_auth_error_and_sends_nothing() {
     // The timeout of an attempt covers a source that never answers.
     let stuck = TokenSource::new(std::future::pending::<Result<String, AuthError>>);
     let mut config = ClientConfig::new(base, stuck);
-    config.timeout = Duration::from_millis(30);
+    config.timeout = Some(Duration::from_millis(30));
     let client = Client::with_config(config).unwrap();
     assert_eq!(
         client.execute(request("GET")).await.unwrap_err(),
@@ -311,10 +311,15 @@ async fn a_failing_token_source_is_the_auth_error_and_sends_nothing() {
 }
 /// A client whose token comes from the in-process LWA source.
 fn managed(base: String, lwa: String) -> ClientConfig {
-    let source = LwaClient::with_config("dummy-id", "dummy-secret", &lwa, Duration::from_secs(2))
-        .unwrap()
-        .source_for_refresh_token("dummy-refresh")
-        .unwrap();
+    let source = LwaClient::with_config(
+        "dummy-id",
+        "dummy-secret",
+        &lwa,
+        Some(Duration::from_secs(2)),
+    )
+    .unwrap()
+    .source_for_refresh_token("dummy-refresh")
+    .unwrap();
     ClientConfig::new(base, source)
 }
 const FRESH: &str = r#"{"access_token":"fresh-token","token_type":"bearer","expires_in":3600}"#;
@@ -453,7 +458,7 @@ async fn the_timeout_of_an_attempt_cancels_the_lwa_source_socket() {
         assert_eq!(socket.read(&mut buf).await.unwrap(), 0);
     });
     let mut c = managed("http://127.0.0.1:1".into(), lwa);
-    c.timeout = Duration::from_millis(30);
+    c.timeout = Some(Duration::from_millis(30));
     let client = Client::with_config(c).unwrap();
     assert_eq!(
         client.execute(request("GET")).await.unwrap_err(),

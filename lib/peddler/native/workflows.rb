@@ -9,9 +9,6 @@ module Peddler
       "query" => "data_kiosk_2023_11_15.get_query",
     }.freeze #: Hash[String, String]
 
-    # Seconds v5's document helpers allow for a whole call. They take no options.
-    HELPER_TIMEOUT = 600
-
     #: (untyped value) -> bool
     def self.valid_identifier?(value)
       valid_utf8_string?(value) && !value.empty?
@@ -23,7 +20,7 @@ module Peddler
     def self.read_document(engine, kind, name, id_or_url)
       raise ArgumentError, "#{name} must be a UTF-8 String that is not empty" unless valid_identifier?(id_or_url)
 
-      config = TransferConfig.json(timeout: HELPER_TIMEOUT)
+      config = TransferConfig.json({})
       handle = if kind.nil? || id_or_url.start_with?("http")
         engine.download_document(id_or_url, config)
       else
@@ -54,23 +51,24 @@ module Peddler
     def self.wait_for(engine, kind, name, id, interval, timeout)
       id = Arguments.segment(name, id, last: true)
       raise ArgumentError, "interval must be a positive number of seconds" unless positive_seconds?(interval)
+      raise ArgumentError, "timeout must be a positive number of seconds" unless positive_seconds?(timeout)
 
-      parts = engine.wait_for(kind, id, interval.to_f, Native.timeout(timeout).to_f)
+      parts = engine.wait_for(kind, id, interval.to_f, timeout.to_f)
       Response.from_parts(parts, WAIT_OPERATIONS.fetch(kind))
     end
 
     # What Peddler adds to the Reports API, beside its operations: v5's document helper, and what waits for a report
     # and streams its document.
     #
-    # download_report_document, the helper of v5, returns the whole body in a response and allows 600 seconds for the
-    # whole call. open_report_document streams instead and takes a timeout. Both raise Peddler::Error when a request
-    # is rejected, Peddler::TimeoutError when the request that looks the document up takes too long, and
-    # Peddler::DocumentTimeoutError when the transfer does.
+    # download_report_document, the helper of v5, returns the whole body in a response. open_report_document streams
+    # instead and takes a `timeout:` for the whole call. Both raise Peddler::Error when a request is rejected, and
+    # Peddler::TimeoutError when the request that looks the document up takes longer than that, or than the client's.
+    # A transfer that runs past the `timeout:` of its call raises Peddler::DocumentTimeoutError.
     class Reports20210630
       # Downloads a report by its document ID or URL
       #
-      # A report Amazon compresses is decompressed, so the body is the report content. For a report that takes more
-      # than 600 seconds, use #open_report_document with a `timeout:`.
+      # A report Amazon compresses is decompressed, so the body is the report content. To limit how long the download
+      # may take, use #open_report_document with a `timeout:`.
       #
       # @rbs report_document_id_or_url: String -- the report document identifier or download URL
       # @rbs return: Response -- the response containing the report content
@@ -80,7 +78,7 @@ module Peddler
 
       # Opens a report by its document ID, to read it as it arrives
       #
-      # It takes the report document identifier and options: `timeout:` in seconds for the whole download (30),
+      # It takes the report document identifier and options: `timeout:` in seconds for the whole download (no limit),
       # `max_bytes:` for the document once decompressed and `max_record_bytes:` for one row (1 MiB). Without a block
       # it returns the document. With one it yields the document, closes it when the block returns, and returns
       # what the block returned.
@@ -110,6 +108,7 @@ module Peddler
       # @rbs timeout: Integer | Float -- seconds for the whole wait
       # @rbs return: Response -- the response of the last poll, so check its processing status
       # Raises Peddler::WorkflowTimeoutError if the report is still in progress when the timeout ends.
+      # Raises Peddler::TimeoutError if the last attempt of a poll takes longer than the client's `timeout:`.
       # Raises Peddler::WorkflowError if Amazon answers with a status Peddler doesn't know.
       # Raises Peddler::Error if a poll is rejected.
       def wait_for_report(report_id, interval: 5, timeout: 300)
@@ -120,26 +119,27 @@ module Peddler
     # What Peddler adds to the Feeds API, beside its operations: v5's document helpers, and what waits for a feed,
     # streams its result and uploads its document.
     #
-    # upload_feed_document and download_result_feed_document, the helpers of v5, return the whole body in a response
-    # and allow 600 seconds for the whole call. open_feed_document streams instead and takes a timeout. Every one
-    # raises Peddler::Error when a request is rejected, Peddler::TimeoutError when the request that looks a document
-    # up or creates it takes too long, and Peddler::DocumentTimeoutError when the transfer does.
+    # upload_feed_document and download_result_feed_document, the helpers of v5, return the whole body in a response.
+    # open_feed_document streams instead and takes a `timeout:` for the whole call, as create_and_upload_feed_document
+    # does. Every one raises Peddler::Error when a request is rejected. Those two raise Peddler::TimeoutError when the
+    # request that looks the document up or creates it takes longer than that, or than the client's, and
+    # Peddler::DocumentTimeoutError when the transfer runs past it.
     class Feeds20210630
       # Uploads feed content to the signed URL that `create_feed_document` returned
       #
-      # For a feed that takes more than 600 seconds, use `client.upload_document(url, source, content_type:, timeout:)`.
+      # To limit how long the upload may take, use `client.upload_document(url, source, content_type:, timeout:)`.
       #
       # @rbs upload_url: String -- the signed URL from the `create_feed_document` response
       # @rbs feed_content: String | (_DocumentIO & Object) -- the content to upload
       # @rbs content_type: String -- the content type requested in `create_feed_document`
       # @rbs return: Response
       def upload_feed_document(upload_url, feed_content, content_type)
-        Uploads.put(@engine, upload_url, feed_content, content_type, {}, nil, { timeout: HELPER_TIMEOUT })
+        Uploads.put(@engine, upload_url, feed_content, content_type, {}, nil, {})
       end
 
       # Downloads the result of a processed feed from the signed URL that `get_feed_document` returned
       #
-      # For a result that takes more than 600 seconds, use #open_feed_document with a `timeout:`.
+      # To limit how long the download may take, use #open_feed_document with a `timeout:`.
       #
       # @rbs download_url: String -- the signed URL from the `get_feed_document` response
       # @rbs return: Response -- the response containing the feed result document
@@ -167,6 +167,7 @@ module Peddler
       # @rbs timeout: Integer | Float -- seconds for the whole wait
       # @rbs return: Response -- the response of the last poll, so check its processing status
       # Raises Peddler::WorkflowTimeoutError if the feed is still in progress when the timeout ends.
+      # Raises Peddler::TimeoutError if the last attempt of a poll takes longer than the client's `timeout:`.
       # Raises Peddler::WorkflowError if Amazon answers with a status Peddler doesn't know.
       # Raises Peddler::Error if a poll is rejected.
       def wait_for_feed(feed_id, interval: 5, timeout: 300)
@@ -188,8 +189,8 @@ module Peddler
       # @rbs source: String | (_DocumentIO & Object) -- the content, or what returns it from `read(length)`
       # @rbs content_type: String -- the content type of the feed, sent to both requests
       # @rbs content_length: Integer? -- the bytes the source holds
-      # @rbs **transfer_options: untyped -- `timeout:` in seconds for both requests (30) and `max_bytes:` for what is
-      #   sent
+      # @rbs **transfer_options: untyped -- `timeout:` in seconds for both requests (no limit) and `max_bytes:` for
+      #   what is sent
       # @rbs return: String -- the feed document ID
       # Raises ArgumentError if an argument or an option breaks its rule. The message names it.
       # Raises Peddler::Error if Amazon rejects the document or its signed URL rejects the upload.
@@ -216,14 +217,14 @@ module Peddler
     # What Peddler adds to the Data Kiosk API, beside its operations: v5's document helper, and what waits for a
     # query and streams its document.
     #
-    # download_query_document, the helper of v5, returns the whole body in a response and allows 600 seconds for the
-    # whole call. open_query_document streams instead and takes a timeout. Both raise Peddler::Error when a request
-    # is rejected, Peddler::TimeoutError when the request that looks the document up takes too long, and
-    # Peddler::DocumentTimeoutError when the transfer does.
+    # download_query_document, the helper of v5, returns the whole body in a response. open_query_document streams
+    # instead and takes a `timeout:` for the whole call. Both raise Peddler::Error when a request is rejected, and
+    # Peddler::TimeoutError when the request that looks the document up takes longer than that, or than the client's.
+    # A transfer that runs past the `timeout:` of its call raises Peddler::DocumentTimeoutError.
     class DataKiosk20231115
       # Downloads a Data Kiosk document by its document ID or URL
       #
-      # For a document that takes more than 600 seconds, use #open_query_document with a `timeout:`.
+      # To limit how long the download may take, use #open_query_document with a `timeout:`.
       #
       # @rbs document_id_or_url: String -- the document identifier or download URL
       # @rbs return: Response -- the response containing the document content
@@ -257,6 +258,7 @@ module Peddler
       # @rbs timeout: Integer | Float -- seconds for the whole wait
       # @rbs return: Response -- the response of the last poll, so check its processing status
       # Raises Peddler::WorkflowTimeoutError if the query is still in progress when the timeout ends.
+      # Raises Peddler::TimeoutError if the last attempt of a poll takes longer than the client's `timeout:`.
       # Raises Peddler::WorkflowError if Amazon answers with a status Peddler doesn't know.
       # Raises Peddler::Error if a poll is rejected.
       def wait_for_query(query_id, interval: 5, timeout: 300)

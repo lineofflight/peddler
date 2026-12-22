@@ -106,6 +106,7 @@ class DocumentsTest < NativeTest
       { unknown_secret: 1 } => "unknown option: the options are timeout, compression, max_bytes and max_record_bytes",
       { compression: "gzip" } => "compression must be :auto or :gzip",
       { timeout: 0 } => "timeout must be a positive number of seconds",
+      { timeout: false } => "timeout must be a positive number of seconds",
       { timeout: 1e-12 } => "timeout must be a positive number of seconds",
       { max_bytes: 0 } => "max_bytes #{limit}",
       { max_record_bytes: 1.5 } => "max_record_bytes #{limit}",

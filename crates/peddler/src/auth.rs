@@ -66,7 +66,7 @@ pub enum AuthError {
         /// What LWA names as the problem.
         code: Option<String>,
     },
-    /// The request took longer than the timeout.
+    /// The request took longer than the timeout, or the system gave up on its connection.
     Timeout,
     /// The request couldn't be sent or its reply couldn't be read.
     Transport,

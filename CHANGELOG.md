@@ -13,7 +13,7 @@ Peddler 6 sends its requests through a Rust core that ships with the gem as a na
 - Accept a callable as `access_token:`, such as a lambda around your cache. The client calls it before every attempt of a call, a retry and each page of a `*_pages` enumerator included, and keeps nothing it returns. The time it takes counts against `timeout:`
 - Add `Client#with_access_token`, a view of a client that sends another token over the same connections, for another seller or a restricted data token
 - Add `Peddler::LWA#refresh`, `#client_credentials` and `#exchange_authorization_code`, which return `Peddler::LWA::Tokens`. Tokens with the same values are equal, as they were as `LWAToken`
-- Add `timeout:` and `lwa_endpoint:` to `Peddler::LWA.new`: the seconds each of its requests may take, 30 by default, and the token endpoint, for a proxy or a test
+- Add `timeout:` and `lwa_endpoint:` to `Peddler::LWA.new`: the seconds each of its requests may take, with no limit by default, and the token endpoint, for a proxy or a test
 - Add `Peddler::LWA#token_source`, an optional token source for one process: it keeps one access token, requests the next one 60 seconds before the old one expires and makes one request at a time, however many threads ask
 - Add a `*_pages` method next to each of 82 paginated operations. It takes the operation's arguments and returns a lazy `Enumerator` of responses that requests a page only when asked
 - Add `wait_for_report`, `wait_for_feed` and `wait_for_query`, which poll until a job is `DONE`, `CANCELLED` or `FATAL`. They are on `client.reports`, `client.feeds` and `client.data_kiosk`, beside 5.x's document helpers
@@ -21,7 +21,7 @@ Peddler 6 sends its requests through a Rust core that ships with the gem as a na
 - Add `create_and_upload_feed_document` on `client.feeds`, and `Client#upload_document` for a signed URL, which upload a String or an IO. A String, and a source that answers `size`, such as a File or a StringIO, are sent with `Content-Length`, as `upload_feed_document` sends them, and `content_length:` declares the length of another source
 - Add `status`, `code` and `request_id` to `Peddler::Error`, and pattern matching on `status` and `code`, e.g. `case error in {status: 500..599}`. A `Peddler::AuthenticationError` matches in the same way
 - Add `Client#request`, the call for an endpoint Peddler has no method for yet: `client.request("GET", "/orders/v0/orders", params: { MarketplaceIds: ids })`. A parameter value takes what an operation's argument takes, a `Peddler::Marketplace` and an Array among them
-- Add a `timeout:` option to the client: the seconds each attempt of a call may take. The waits between retries are not counted
+- Add a `timeout:` option to the client: the seconds each attempt of a call may take, with no limit by default, as in 5.x. The waits between retries are not counted
 - Add a `base_url:` option to point a client at a custom backend (local sandbox, mock, or proxy) instead of Amazon's endpoints
 - Add `Peddler::TransportError` and `Peddler::TimeoutError` for requests that get no response, `Peddler::AuthenticationError` (with `status` and `code`) for rejected token requests, and `Peddler::PaginationError`, `Peddler::DocumentError`, `Peddler::DocumentTimeoutError`, `Peddler::WorkflowError`, `Peddler::WorkflowTimeoutError` and `Peddler::ForkError`
 - Name what ran out of time in the class of a timeout: `Peddler::TimeoutError` for a request, the lookup of a document by its ID included, `Peddler::DocumentTimeoutError` for a transfer, and `Peddler::WorkflowTimeoutError` only for a `wait_for_*` past its own `timeout:`
@@ -48,14 +48,12 @@ Peddler 6 sends its requests through a Rust core that ships with the gem as a na
 - Take `rate_limit:` on every operation method, also one Amazon documents no rate for, where its default is `nil`. A value that is not a positive number raises `ArgumentError` before anything is sent
 - Ignore a `Retry-After` header that is neither a number of seconds nor a date. 5.x retried at once
 - Raise `Peddler::Error` when retries are exhausted on an error status, instead of leaking `HTTP::OutOfRetriesError`
-- Allow each attempt of a call 30 seconds by default. 5.x had no timeout
 - Raise `ArgumentError` that names the argument when a required argument is `nil` or an argument has the wrong type, before anything is sent, such as `order_id is required`. An object whose `to_s` is an inspect form, such as `#<Object>`, counts as the wrong type. See the [argument forms](UPGRADING.md#argument-forms) that are still sent as 5.x sent them
 - Send a `Peddler::Marketplace` as its ID where 5.x sent its inspect text: alone where a list of IDs goes, and anywhere inside a request body, from an operation and from `Client#request`
 - Refuse `.` and `..` for an argument anywhere in a path, and an empty String for one that ends a path, with an `ArgumentError` that names the argument. The same goes for the ID a document helper takes
 - Refuse a String that is not valid UTF-8 with an `ArgumentError` that names the argument, such as `order_id must be valid UTF-8`. 5.x sent its bytes
 - Raise `ArgumentError` that names the option or argument and its rule when `Peddler::Client.new`, `Peddler::LWA.new`, a grant, a document transfer or a wait gets a bad one, such as `retries must be an Integer between 0 and 10`. An unknown option of a transfer raises one that lists the options
 - Return decompressed content from `download_report_document` for GZIP reports, given a document ID. If you were wrapping the result in `Zlib::GzipReader`, remove it
-- Allow the document helpers 600 seconds for a call. 5.x had no limit
 - Make `Peddler::Response` a class of its own. `status` (with `informational?`, `success?`, `redirect?`, `client_error?` and `server_error?`), `code`, `headers[]`, `headers.include?`, `charset`, `to_s`, `to_str`, `parse`, `to_h` and `dig` read as before. The other readers of the `http` gem's response are gone. `Response.new` takes a status, the headers as pairs and a body
 - Show the class and the status when a response is inspected, `#<Peddler::Response 200>`, and nothing of its headers or body
 - Return the body of a response as a String

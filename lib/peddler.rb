@@ -40,7 +40,7 @@ module Peddler
   # Example:
   #
   #     client = Peddler.new(region: "us-east-1", access_token: token)
-  #: (access_token: String | Native::_TokenSource, ?region: String?, ?base_url: String?, ?timeout: Integer | Float, ?retries: Integer) -> Client
+  #: (access_token: String | Native::_TokenSource, ?region: String?, ?base_url: String?, ?timeout: (Integer | Float)?, ?retries: Integer) -> Client
   def self.new(...)
     Client.new(...)
   end

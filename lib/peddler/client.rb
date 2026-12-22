@@ -30,18 +30,19 @@ module Peddler
     # retry minutes later sends a fresh token. It is called from whichever thread makes the call, so it must be
     # thread-safe.
     #
-    # Asking the source is part of the attempt, and the time it takes counts against `timeout:`. The timeout can't
-    # cut a source short, so one slower than it is waited for, and the attempt has then timed out.
+    # Asking the source is part of the attempt, and the time it takes counts against `timeout:`, if you set one. The
+    # timeout can't cut a source short, so one slower than it is waited for, and the attempt has then timed out.
     #
     # @rbs access_token: String | Native::_TokenSource -- a Login with Amazon access token or a restricted data token,
     #   or its source
     # @rbs region: String? -- the AWS region of the selling region, unless base_url is given
     # @rbs base_url: String? -- a custom destination instead of Amazon's endpoint for a region
-    # @rbs timeout: Integer | Float -- seconds for each attempt of a call. The waits between retries are not counted.
+    # @rbs timeout: Integer | Float | nil -- seconds for each attempt of a call, without a limit unless given. The waits
+    #   between retries are not counted.
     # @rbs retries: Integer -- how often to retry a throttled request, or a GET that failed, from 0 to 10
     # @rbs return: void
     # Raises ArgumentError if an option breaks its rule. The message names the option and the rule.
-    def initialize(access_token:, region: nil, base_url: nil, timeout: 30, retries: 0)
+    def initialize(access_token:, region: nil, base_url: nil, timeout: nil, retries: 0)
       raise ArgumentError, "provide either region or base_url" unless region.nil? ^ base_url.nil?
       unless retries.is_a?(Integer) && retries.between?(0, 10)
         raise ArgumentError, "retries must be an Integer between 0 and 10"

@@ -13,7 +13,7 @@ struct Config {
     endpoint: Url,
     client_id: String,
     client_secret: String,
-    timeout: Duration,
+    timeout: Option<Duration>,
 }
 
 /// Clones share the HTTP connection pool. Construction performs no HTTP.
@@ -53,24 +53,19 @@ impl fmt::Debug for LwaTokens {
 }
 
 impl LwaClient {
-    /// A client of Amazon's token endpoint that allows a request 30 seconds.
+    /// A client of Amazon's token endpoint that sets no timeout.
     pub fn new(client_id: &str, client_secret: &str) -> Result<Self, AuthError> {
-        Self::with_config(
-            client_id,
-            client_secret,
-            crate::DEFAULT_LWA_ENDPOINT,
-            Duration::from_secs(30),
-        )
+        Self::with_config(client_id, client_secret, crate::DEFAULT_LWA_ENDPOINT, None)
     }
 
     /// A client of another token endpoint, such as a proxy or a test server, or with
-    /// another timeout for a request. The endpoint is HTTPS, or HTTP on a loopback
+    /// a timeout for each request. The endpoint is HTTPS, or HTTP on a loopback
     /// host.
     pub fn with_config(
         client_id: &str,
         client_secret: &str,
         lwa_endpoint: &str,
-        timeout: Duration,
+        timeout: Option<Duration>,
     ) -> Result<Self, AuthError> {
         let pool = Pool::new().map_err(|_| AuthError::Transport)?;
         Self::with_pool(&pool, client_id, client_secret, lwa_endpoint, timeout)
@@ -82,11 +77,11 @@ impl LwaClient {
         client_id: &str,
         client_secret: &str,
         lwa_endpoint: &str,
-        timeout: Duration,
+        timeout: Option<Duration>,
     ) -> Result<Self, AuthError> {
         if client_id.trim().is_empty()
             || client_secret.trim().is_empty()
-            || crate::deadline(timeout).is_none()
+            || timeout.is_some_and(|timeout| crate::deadline(timeout).is_none())
         {
             return Err(AuthError::InvalidConfig);
         }
@@ -155,19 +150,14 @@ impl LwaClient {
         Ok(tokens)
     }
 
-    /// One POST under one deadline that also covers the body. Never retried.
+    /// One POST. A timeout covers the body too. Never retried.
     async fn grant(&self, fields: &[(&str, &str)]) -> Result<LwaTokens, AuthError> {
         let start = Instant::now();
-        let deadline = start
-            .checked_add(self.config.timeout)
-            .ok_or(AuthError::InvalidConfig)?;
-        tokio::time::timeout_at(deadline, async {
+        let timeout = self.config.timeout;
+        crate::within(timeout.and_then(crate::deadline), async {
             let pool = &self.config.pool;
-            let request = pool
-                .http
-                .post(self.config.endpoint.clone())
-                .timeout(self.config.timeout)
-                .form(fields);
+            let request = pool.http.post(self.config.endpoint.clone());
+            let request = crate::limited(request, timeout).form(fields);
             let tokens: LwaTokens = match pool.interceptor() {
                 Some(interceptor) => {
                     let request = request.build().map_err(transport)?;
@@ -186,6 +176,6 @@ impl LwaClient {
             Ok(tokens)
         })
         .await
-        .map_err(|_| AuthError::Timeout)?
+        .ok_or(AuthError::Timeout)?
     }
 }

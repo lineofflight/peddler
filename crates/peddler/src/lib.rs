@@ -172,8 +172,9 @@ pub struct ClientConfig {
     /// The token to send, or its source.
     pub access_token: AccessToken,
     /// The limit of each attempt: asking a token source, the request and the body.
-    /// The waits between the attempts of a retried call are not counted.
-    pub timeout: Duration,
+    /// The waits between the attempts of a retried call are not counted. The default is
+    /// no limit.
+    pub timeout: Option<Duration>,
     /// How often a throttled or failed call is retried. The default is never.
     pub retry: RetryPolicy,
     /// Sent to the Selling Partner API in place of the pool's User-Agent.
@@ -182,13 +183,12 @@ pub struct ClientConfig {
     pub pool: Option<Pool>,
 }
 impl ClientConfig {
-    /// A configuration that allows an attempt 30 seconds, with no retries and a pool of
-    /// its own.
+    /// A configuration with no timeout, no retries and a pool of its own.
     pub fn new(base_url: impl Into<String>, access_token: impl Into<AccessToken>) -> Self {
         Self {
             base_url: base_url.into(),
             access_token: access_token.into(),
-            timeout: Duration::from_secs(30),
+            timeout: None,
             retry: RetryPolicy::default(),
             user_agent: None,
             pool: None,
@@ -205,7 +205,7 @@ pub struct Client {
     token: Token,
     user_agent: Option<HeaderValue>,
     retry: RetryPolicy,
-    timeout: Duration,
+    timeout: Option<Duration>,
     /// Whether the origin is Amazon's sandbox, where a 429 has a wait of its own.
     sandbox: bool,
     /// The rate a view was given in place of the documented ones, which may be none.
@@ -260,7 +260,8 @@ pub enum Error {
     /// The client was given something it can't use or send: a base URL, a token, a
     /// timeout, a rate, a path, a header or an argument.
     InvalidRequest,
-    /// The last attempt took longer than the client's timeout.
+    /// The last attempt took longer than the client's timeout, or the system gave up on
+    /// its connection.
     Timeout,
     /// The request couldn't be sent or the response couldn't be read.
     Transport,
@@ -282,20 +283,20 @@ impl std::fmt::Display for Error {
 impl std::error::Error for Error {}
 
 impl Client {
-    /// A client for the endpoint of a selling region that sends this access token,
-    /// allows an attempt 30 seconds and never retries.
+    /// A client for the endpoint of a selling region that sends this access token, sets
+    /// no timeout and never retries.
     pub fn new(base_url: &str, access_token: &str) -> Result<Self, Error> {
         Self::with_config(ClientConfig::new(base_url, access_token))
     }
 
-    /// Like `new`, with another timeout for an attempt.
+    /// Like `new`, with a timeout for each attempt.
     pub fn with_timeout(
         base_url: &str,
         access_token: &str,
         timeout: Duration,
     ) -> Result<Self, Error> {
         let mut config = ClientConfig::new(base_url, access_token);
-        config.timeout = timeout;
+        config.timeout = Some(timeout);
         Self::with_config(config)
     }
 
@@ -323,7 +324,7 @@ impl Client {
             || origin.path() != "/"
             || (scheme == "http" && !url::is_loopback(&origin))
             // Zero, or too long for a deadline to be set by.
-            || deadline(timeout).is_none()
+            || timeout.is_some_and(|timeout| deadline(timeout).is_none())
         {
             return Err(Error::InvalidRequest);
         }
@@ -389,7 +390,7 @@ impl Client {
         }
     }
 
-    /// Runs `send` once per attempt, with that attempt's token. The timeout limits
+    /// Runs `send` once per attempt, with that attempt's token. A timeout limits
     /// each attempt, asking a token source included. The waits between attempts, which
     /// the policy sets, are not counted against it. `rate` is the requests per second
     /// Amazon documents for the operation, if this is one and it has one. The rate a
@@ -407,7 +408,7 @@ impl Client {
         let mut retry = 0;
         loop {
             let attempt = async { send(self.token().await?).await };
-            let result = tokio::time::timeout(self.timeout, attempt)
+            let result = within(self.timeout.and_then(deadline), attempt)
                 .await
                 .unwrap_or(Err(Error::Timeout));
             let outcome = match &result {
@@ -481,7 +482,7 @@ impl Client {
             url.query_pairs_mut().extend_pairs(&request.query);
         }
         let method_name = method.as_str().to_owned();
-        let mut builder = self.pool.http.request(method, url).timeout(self.timeout);
+        let mut builder = limited(self.pool.http.request(method, url), self.timeout);
         if accept_json {
             builder = builder.header(reqwest::header::ACCEPT, "application/json");
         }
@@ -576,6 +577,28 @@ pub(crate) fn deadline(timeout: Duration) -> Option<tokio::time::Instant> {
         .filter(|_| !timeout.is_zero())
 }
 
+/// Runs `work` to its end, or to the deadline if there is one. None is past it.
+pub(crate) async fn within<F: Future>(
+    deadline: Option<tokio::time::Instant>,
+    work: F,
+) -> Option<F::Output> {
+    match deadline {
+        Some(deadline) => tokio::time::timeout_at(deadline, work).await.ok(),
+        None => Some(work.await),
+    }
+}
+
+/// The request with the timeout, if there is one.
+pub(crate) fn limited(
+    request: reqwest::RequestBuilder,
+    timeout: Option<Duration>,
+) -> reqwest::RequestBuilder {
+    match timeout {
+        Some(timeout) => request.timeout(timeout),
+        None => request,
+    }
+}
+
 /// The time of an attempt, in the form Amazon's connection guide shows. Only requests
 /// to the Selling Partner API carry it, never LWA or signed URLs.
 pub(crate) fn amz_date() -> HeaderValue {
@@ -614,8 +637,10 @@ mod tests {
     }
     use Attempt::*;
 
+    /// A client that allows an attempt 30 seconds.
     fn client(retries: u32) -> Client {
         let mut config = ClientConfig::new("https://sellingpartnerapi-eu.amazon.com", "token");
+        config.timeout = Some(Duration::from_secs(30));
         config.retry.max_retries = retries;
         Client::with_config(config).unwrap()
     }
@@ -692,6 +717,14 @@ mod tests {
             assert_eq!((result, attempts), (Err(Error::Timeout), 1), "{method}");
             assert!(took(elapsed, 30.0, 30.1), "{elapsed}");
         }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_attempt_has_no_limit_unless_one_is_set() {
+        let client = Client::new("https://sellingpartnerapi-eu.amazon.com", "token").unwrap();
+        let day = Duration::from_secs(86_400);
+        let call = run(&client, "GET", None, &[Hangs]);
+        assert!(tokio::time::timeout(day, call).await.is_err());
     }
 
     #[tokio::test(start_paused = true)]

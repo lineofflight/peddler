@@ -184,7 +184,7 @@ module Peddler
     #
     # Without a block it returns an Enumerator.
     #
-    # Raises Peddler::DocumentTimeoutError if the download runs past its timeout.
+    # Raises Peddler::DocumentTimeoutError if the download runs past its `timeout:`.
     # Raises Peddler::DocumentError if the transfer breaks or the document is larger than `max_bytes`.
     #: () { (String chunk) -> void } -> Document
     #: () -> Enumerator[String, Document]
@@ -199,7 +199,7 @@ module Peddler
     # A number with a fraction parses as a BigDecimal. A line of whitespace is skipped. Without a block it returns
     # an Enumerator.
     #
-    # Raises Peddler::DocumentTimeoutError if the download runs past its timeout.
+    # Raises Peddler::DocumentTimeoutError if the download runs past its `timeout:`.
     # Raises Peddler::DocumentError if the transfer breaks, a line is not JSON or one is larger than
     # `max_record_bytes`.
     #: () { (untyped row) -> void } -> Document
@@ -216,7 +216,7 @@ module Peddler
     # `charset:` to decode from another, when Amazon labels the document wrongly. Without a block it returns an
     # Enumerator.
     #
-    # Raises Peddler::DocumentTimeoutError if the download runs past its timeout.
+    # Raises Peddler::DocumentTimeoutError if the download runs past its `timeout:`.
     # Raises Peddler::DocumentError if the transfer breaks, the charset is unknown, the text is not in it or a
     # row is larger than `max_record_bytes`.
     #: (?charset: String?) { (Array[String] row) -> void } -> Document
@@ -231,7 +231,7 @@ module Peddler
     #
     # @rbs max_bytes: Integer -- the most the document may hold, since all of it is kept in memory
     # @rbs return: untyped
-    # Raises Peddler::DocumentTimeoutError if the download runs past its timeout.
+    # Raises Peddler::DocumentTimeoutError if the download runs past its `timeout:`.
     # Raises Peddler::DocumentError if the transfer breaks, the document is larger than `max_bytes` or it is
     # not JSON.
     def json(max_bytes:)
@@ -262,8 +262,8 @@ module Peddler
     # The request carries no access token. A document is decompressed when the reply says
     # `Content-Encoding: gzip`, or when `compression: :gzip` is given.
     #
-    # It takes the signed URL and options: `timeout:` in seconds for the whole download (30), `compression:` (`:auto`
-    # or `:gzip`), `max_bytes:` for the document once decompressed and `max_record_bytes:` for one row (1 MiB).
+    # It takes the signed URL and options: `timeout:` in seconds for the whole download (no limit), `compression:`
+    # (`:auto` or `:gzip`), `max_bytes:` for the document once decompressed and `max_record_bytes:` for one row (1 MiB).
     # Without a block it returns the document. With one it yields the document, closes it when the block returns,
     # and returns what the block returned.
     #
@@ -275,7 +275,7 @@ module Peddler
     #
     # Raises ArgumentError if the URL or an option breaks its rule. The message names it.
     # Raises Peddler::Error if the URL answers outside 2xx.
-    # Raises Peddler::DocumentTimeoutError if the download runs past its timeout.
+    # Raises Peddler::DocumentTimeoutError if the download runs past its `timeout:`.
     # Raises Peddler::DocumentError if the request can't be sent.
     #: [T] (String url, **untyped transfer_options) { (Document document) -> T } -> T
     #: (String url, **untyped transfer_options) -> Document
@@ -302,12 +302,12 @@ module Peddler
     # @rbs content_type: String -- the content type the URL was signed for
     # @rbs headers: Hash[String, String] -- more headers the URL was signed with
     # @rbs content_length: Integer? -- the bytes the source holds
-    # @rbs **transfer_options: untyped -- `timeout:` in seconds for the whole upload (30) and `max_bytes:` for what
-    #   is sent
+    # @rbs **transfer_options: untyped -- `timeout:` in seconds for the whole upload (no limit) and `max_bytes:`
+    #   for what is sent
     # @rbs return: Response
     # Raises ArgumentError if an argument or an option breaks its rule. The message names it.
     # Raises Peddler::Error if the URL answers outside 2xx.
-    # Raises Peddler::DocumentTimeoutError if the upload runs past its timeout.
+    # Raises Peddler::DocumentTimeoutError if the upload runs past its `timeout:`.
     # Raises Peddler::DocumentError if the upload can't be sent, the source fails or its length is not the one
     # declared.
     def upload_document(url, source, content_type:, headers: {}, content_length: nil, **transfer_options)

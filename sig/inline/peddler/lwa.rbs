@@ -44,9 +44,9 @@ module Peddler
     #
     # - client_id: defaults to LWA_CLIENT_ID in the environment
     # - client_secret: defaults to LWA_CLIENT_SECRET in the environment
-    # - timeout: seconds for one request
+    # - timeout: seconds for one request, without a limit unless given
     # - lwa_endpoint: the token endpoint, for a proxy or a test
-    def initialize: (?client_id: String?, ?client_secret: String?, ?timeout: Integer | Float, ?lwa_endpoint: String) -> void
+    def initialize: (?client_id: String?, ?client_secret: String?, ?timeout: Integer | Float | nil, ?lwa_endpoint: String) -> void
 
     # Requests an access token for a seller
     def refresh: (refresh_token: String) -> Tokens

@@ -86,7 +86,7 @@ Every operation and `*_pages` method takes `rate_limit:`, the requests per secon
 client.orders_v0.get_orders(marketplace_ids, created_after: "2026-01-01T00:00:00Z", rate_limit: 0.5)
 ```
 
-`timeout:` (30 seconds) limits each attempt, not the waits between them. A throttled call with `retries: 3` can hold its thread for minutes, so keep `retries:` at `0` in a web request and let a background job wait. For a `429` that survives the retries, reschedule the job. Never sleep in a loop.
+`timeout:` (no limit by default) limits each attempt, not the waits between them. Set it in a web request: without it, a call to a server that stays connected and never answers waits forever. A throttled call with `retries: 3` can hold its thread for minutes, so keep `retries:` at `0` in a web request and let a background job wait. For a `429` that survives the retries, reschedule the job. Never sleep in a loop.
 
 A request that changes data is retried after a `429` only, since Amazon did not process it. After a `5xx` or no response it may have been processed: reschedule the job, and make it safe to run twice.
 
@@ -160,7 +160,7 @@ end
 
 `each_tsv` yields each row as an Array of UTF-8 Strings, the column names first. `each_jsonl` yields each parsed line of a Data Kiosk document. For a small document, `client.reports.download_report_document(id).to_s` returns it whole.
 
-A wait that runs past its `timeout:` raises `Peddler::WorkflowTimeoutError`: reschedule the job and wait again. A download that runs past its own raises `Peddler::DocumentTimeoutError`. A single request that takes too long, such as one poll or looking a document up, raises `Peddler::TimeoutError`.
+A wait that runs past its `timeout:` raises `Peddler::WorkflowTimeoutError`: reschedule the job and wait again. Nothing else has a time limit unless you set `timeout:`. A download that runs past its own raises `Peddler::DocumentTimeoutError`. Looking the document up past it, or any single request past the client's, such as one poll, raises `Peddler::TimeoutError`.
 
 To submit a feed, upload its content with `client.feeds.create_and_upload_feed_document(io, content_type:)`, pass the returned ID to `client.feeds.create_feed` as `inputFeedDocumentId`, then `client.feeds.wait_for_feed(feed_id)`. Read the result with `client.feeds.open_feed_document(feed.result_feed_document_id)`, where `feed` is what the wait returned, parsed. A String, and a source that answers `size`, such as a File or a StringIO, are sent with their length. For another source, pass `content_length:`.
 

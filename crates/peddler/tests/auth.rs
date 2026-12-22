@@ -25,7 +25,13 @@ async fn answers(responses: Vec<(u16, String)>) -> Server {
 }
 
 fn lwa(origin: &str, timeout: Duration) -> LwaClient {
-    LwaClient::with_config("id+&é", "secret+&雪", &format!("{origin}/auth"), timeout).unwrap()
+    LwaClient::with_config(
+        "id+&é",
+        "secret+&雪",
+        &format!("{origin}/auth"),
+        Some(timeout),
+    )
+    .unwrap()
 }
 
 fn tokens() -> Value {
@@ -114,7 +120,7 @@ async fn client_credentials_form_uses_scope() {
         "id",
         "secret",
         &format!("{}/auth", server.url),
-        Duration::from_secs(2),
+        Some(Duration::from_secs(2)),
     )
     .unwrap();
     let tokens = client
@@ -162,7 +168,7 @@ async fn a_shared_pool_reuses_one_connection_and_keeps_the_host_from_lwa() {
     config.pool = Some(pool.clone());
     let client = Client::with_config(config).unwrap();
     client.execute(get()).await.unwrap();
-    let timeout = Duration::from_secs(2);
+    let timeout = Some(Duration::from_secs(2));
     let fresh = LwaClient::with_pool(&pool, "id", "secret", &format!("{origin}/auth"), timeout)
         .unwrap()
         .refresh("refresh")
@@ -199,12 +205,13 @@ async fn validates_inputs_and_every_required_response_field() {
         ("id", "secret", "https://example.com/token", Duration::ZERO),
     ] {
         assert_eq!(
-            LwaClient::with_config(id, secret, endpoint, timeout).unwrap_err(),
+            LwaClient::with_config(id, secret, endpoint, Some(timeout)).unwrap_err(),
             AuthError::InvalidConfig,
             "{endpoint}"
         );
     }
-    let client = LwaClient::with_config("id", "secret", "http://127.0.0.1:1", second).unwrap();
+    let client =
+        LwaClient::with_config("id", "secret", "http://127.0.0.1:1", Some(second)).unwrap();
     for blank in ["", " "] {
         assert_eq!(
             client
@@ -697,7 +704,7 @@ async fn transport_errors_and_timeouts_never_retain_urls_or_secrets() {
     let mut server = gated_server(vec![(200, tokens().to_string(), Some(gate))]).await;
     let endpoint = format!("{}/auth-secret", server.origin);
     let client =
-        LwaClient::with_config("id", "secret", &endpoint, Duration::from_millis(20)).unwrap();
+        LwaClient::with_config("id", "secret", &endpoint, Some(Duration::from_millis(20))).unwrap();
     let error = client.refresh("refresh-secret").await.unwrap_err();
     assert_eq!(error, AuthError::Timeout);
     assert!(
@@ -717,7 +724,8 @@ async fn transport_errors_and_timeouts_never_retain_urls_or_secrets() {
         read_request(&mut stream).await;
     });
     let endpoint = format!("{origin}/auth-secret");
-    let client = LwaClient::with_config("id", "secret", &endpoint, Duration::from_secs(2)).unwrap();
+    let client =
+        LwaClient::with_config("id", "secret", &endpoint, Some(Duration::from_secs(2))).unwrap();
     let error = client.refresh("refresh-secret").await.unwrap_err();
     assert_eq!(error, AuthError::Transport);
     assert!(!format!("{error} {error:?}").contains("secret"));

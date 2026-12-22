@@ -82,11 +82,11 @@ module Peddler
 
     # @rbs client_id: String? -- defaults to LWA_CLIENT_ID in the environment
     # @rbs client_secret: String? -- defaults to LWA_CLIENT_SECRET in the environment
-    # @rbs timeout: Integer | Float -- seconds for one request
+    # @rbs timeout: Integer | Float | nil -- seconds for one request, without a limit unless given
     # @rbs lwa_endpoint: String -- the token endpoint, for a proxy or a test
     # @rbs return: void
     # Raises ArgumentError if an option breaks its rule. The message names the option and the rule.
-    def initialize(client_id: ENV["LWA_CLIENT_ID"], client_secret: ENV["LWA_CLIENT_SECRET"], timeout: 30,
+    def initialize(client_id: ENV["LWA_CLIENT_ID"], client_secret: ENV["LWA_CLIENT_SECRET"], timeout: nil,
       lwa_endpoint: DEFAULT_ENDPOINT)
       raise ArgumentError, "missing client_id: pass client_id: or set LWA_CLIENT_ID" unless client_id && client_id != ""
       unless client_secret && client_secret != ""

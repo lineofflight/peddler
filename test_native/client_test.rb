@@ -176,7 +176,7 @@ class ClientTest < NativeTest
       Timeout.timeout(3) { arrived.pop }
       worker.raise(Interrupt, "stop native request")
 
-      assert(worker.join(2), "interrupt waited for request timeout")
+      assert(worker.join(2), "the interrupt did not end the request")
       assert_instance_of(Interrupt, worker.value)
       assert_equal("stop native request", worker.value.message)
       Timeout.timeout(3) { closed.pop }
@@ -185,6 +185,37 @@ class ClientTest < NativeTest
     ensure
       worker&.kill
       worker&.join
+    end
+  end
+
+  def test_ruby_ends_a_call_or_a_transfer_that_has_no_limit
+    closed = Queue.new
+    # Answers a lookup, and the head of the document at /body. Everything else waits for an answer.
+    handler = lambda do |socket, first, *|
+      if first[1].start_with?("/reports")
+        next respond(socket, body: JSON.generate(reportDocumentId: "d1", url: "http://127.0.0.1:#{socket.addr[1]}/signed"))
+      end
+
+      socket.write("HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nstart") if first[1] == "/body"
+
+      assert(socket.wait_readable(3), "cancelled connection stayed open")
+      assert_nil(socket.read(1))
+      closed << true
+    end
+    calls = {
+      "request" => ->(url) { client(url).request("GET", "/") },
+      "explicit nil" => ->(url) { client(url, timeout: nil).request("GET", "/") },
+      "token" => ->(url) { Peddler::LWA.new(client_id: "id", client_secret: "s", lwa_endpoint: url).refresh(refresh_token: "r") },
+      "download" => ->(url) { client(url).download_document(url) },
+      "body" => ->(url) { client(url).download_document("#{url}/body", timeout: nil).each_chunk { nil } },
+      "upload" => ->(url) { client(url).upload_document(url, "content", content_type: "text/plain") },
+      "helper" => ->(url) { client(url).reports.download_report_document("d1") },
+    }
+    calls.each do |name, call|
+      serve(count: name == "helper" ? 2 : 1, handler: handler) do |url|
+        assert_raises(Timeout::Error, name) { Timeout.timeout(0.2) { call.call(url) } }
+        Timeout.timeout(3) { closed.pop }
+      end
     end
   end
 
