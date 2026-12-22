@@ -36,9 +36,9 @@ Packaging builds and tests everything and publishes nothing:
 
 - `crate`: `cargo package`, then a fresh consumer that builds against the packaged crate. Run by hand on macOS only
 - `source-gem`: built, audited, installed and smoke tested on Ruby 3.3, 3.4 and 4.0. Run by hand on macOS only
-- `cross-gem`: the nine platform gems, each with a binary for Ruby 3.3, 3.4 and 4.0, built in rb-sys-dock containers and audited. Each carries `THIRD_PARTY_LICENSES.html`, the licenses of the Rust crates and of the standard library in its binary. **Never run**
-- `smoke`: the macOS, glibc Linux and Windows gems, each installed without Rust on a runner of its platform, for each Ruby, 15 legs. **Never run**
-- `smoke-container`: the musl and 32-bit ARM gems, each installed in the official Ruby image of its platform, which has no Rust, for each Ruby, 12 legs. 32-bit ARM runs under QEMU. **Never run**
+- `cross-gem`: the nine platform gems, each with a binary for Ruby 3.3, 3.4 and 4.0, built in rb-sys-dock containers and audited. Each carries `THIRD_PARTY_LICENSES.html`, the licenses of the Rust crates and of the standard library in its binary
+- `smoke`: the macOS, glibc Linux and Windows gems, each installed without Rust on a runner of its platform, for each Ruby, 15 legs
+- `smoke-container`: the musl and 32-bit ARM gems, each installed in the official Ruby image of its platform, which has no Rust, for each Ruby, 12 legs. 32-bit ARM runs under QEMU
 
 Every job must pass. Then download what it built.
 
@@ -69,11 +69,11 @@ The notices of the standard library are a document the toolchain ships, `share/d
 
 The Windows binary also links the MinGW-w64 runtime and winpthreads statically, from the MinGW-w64 of the rb-sys-dock image, 7.0.0 today. Their notices are in `tools/third_party_licenses/`, as MinGW-w64 ships them, and the tool adds them to the Windows gem's file; `tools/gem_audit.rb` refuses a Windows gem without them. When the image moves to another MinGW-w64, replace the two files with that version's.
 
-The `cross-gem` job writes the notices on the runner, and a container builds the binary with a toolchain of its own. When the two differ, the gem task says so in the job's log, and the notices name the runner's toolchain. Read the log on the first run. If they differ, install the container's version on the runner before the notices are written.
+The `cross-gem` job writes the notices on the runner, and a container builds the binary with a toolchain of its own, Rust 1.98.0 today. The job writes them with that version. When the image moves to another Rust, the gem task says in the job's log that the file `was written with` another one: change the version in `packaging.yml`.
 
 To move to a newer cargo-about, change `CARGO_ABOUT` in the tool and the version in `packaging.yml` together, and compare the notices before and after.
 
-On the first run, read the glibc version each glibc binary needs and state it in the platform table of RUBY.md.
+The platform table of RUBY.md states the glibc version the glibc binaries need, 2.30 today. Read it again when the image changes.
 
 ```sh
 gem unpack artifacts/gem-x86_64-linux/peddler-6.0.0-x86_64-linux-gnu.gem
