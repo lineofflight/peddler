@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+## [6.0.0.pre.1] - 2026-12-22
+
 Peddler 6 sends its requests through a Rust core that ships with the gem as a native extension. See [UPGRADING.md](UPGRADING.md#from-v5x-to-v60) for what to change in an application.
 
 ### Added
@@ -32,7 +34,7 @@ Peddler 6 sends its requests through a Rust core that ships with the gem as a na
 - Add `Peddler.eager_load!`, which loads every typed model at once. Ruby 3.3 needs it in the main Ractor before another Ractor uses one
 - Add Amazon's description of each parameter to the shipped signatures of the operations, so an editor that reads RBS shows it on hover
 - Ship `sig/manifest.yaml`, which names the libraries the signatures need. `rbs collection` then loads `date` and `delegate`, and an application's type checker reads `response.status`, which it took for untyped
-- Publish the core as the [`peddler` Rust crate](crates/peddler/README.md)
+- Add the core as a Rust crate, [`peddler`](crates/peddler/README.md). It goes to crates.io with 6.0.0
 
 ### Changed
 

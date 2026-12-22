@@ -41,9 +41,9 @@ Bundler installs a precompiled gem where one exists:
 | --- | --- |
 | macOS, Apple silicon | `arm64-darwin` |
 | macOS, Intel | `x86_64-darwin` |
-| Linux with glibc, ARM | `aarch64-linux-gnu` |
-| Linux with glibc, x86 | `x86_64-linux-gnu` |
-| Linux with glibc, 32-bit ARMv7 or later, hard float | `arm-linux-gnu` |
+| Linux with glibc 2.30 or later, ARM | `aarch64-linux-gnu` |
+| Linux with glibc 2.30 or later, x86 | `x86_64-linux-gnu` |
+| Linux with glibc 2.30 or later, 32-bit ARMv7 or later, hard float | `arm-linux-gnu` |
 | Linux with musl, such as Alpine, ARM | `aarch64-linux-musl` |
 | Linux with musl, x86 | `x86_64-linux-musl` |
 | Linux with musl, 32-bit ARMv7 or later, hard float | `arm-linux-musl` |
