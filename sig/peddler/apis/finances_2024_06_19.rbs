@@ -3,22 +3,43 @@ module Peddler
     module Finances20240619
       PARSERS: Hash[String, ^() -> untyped]
 
-      class AmazonPayContext < Data
-        def self.new: (?channel: String?, ?order_type: String?, ?store_name: String?) -> Peddler::APIs::Finances20240619::AmazonPayContext
-                    | (String?, String?, String?) -> Peddler::APIs::Finances20240619::AmazonPayContext
-        def self.[]: (?channel: String?, ?order_type: String?, ?store_name: String?) -> Peddler::APIs::Finances20240619::AmazonPayContext
-                   | (String?, String?, String?) -> Peddler::APIs::Finances20240619::AmazonPayContext
+      class AdjustmentContext < Data
+        def self.new: (?adjustment_id: String?, ?claim_id: String?, ?reason_code: String?, ?reason_description: String?) -> Peddler::APIs::Finances20240619::AdjustmentContext
+                    | (String?, String?, String?, String?) -> Peddler::APIs::Finances20240619::AdjustmentContext
+        def self.[]: (?adjustment_id: String?, ?claim_id: String?, ?reason_code: String?, ?reason_description: String?) -> Peddler::APIs::Finances20240619::AdjustmentContext
+                   | (String?, String?, String?, String?) -> Peddler::APIs::Finances20240619::AdjustmentContext
 
-        def self.members: () -> [ :channel, :order_type, :store_name ]
+        def self.members: () -> [ :adjustment_id, :claim_id, :reason_code, :reason_description ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Finances20240619::AdjustmentContext
+
+        attr_reader adjustment_id: String?
+        attr_reader claim_id: String?
+        attr_reader reason_code: String?
+        attr_reader reason_description: String?
+
+        def members: () -> [ :adjustment_id, :claim_id, :reason_code, :reason_description ]
+        def to_h: () -> { adjustment_id: String?, claim_id: String?, reason_code: String?, reason_description: String? }
+      end
+
+      class AmazonPayContext < Data
+        def self.new: (?channel: String?, ?order_type: String?, ?provider_id: String?, ?seller_store_name: String?, ?store_name: String?) -> Peddler::APIs::Finances20240619::AmazonPayContext
+                    | (String?, String?, String?, String?, String?) -> Peddler::APIs::Finances20240619::AmazonPayContext
+        def self.[]: (?channel: String?, ?order_type: String?, ?provider_id: String?, ?seller_store_name: String?, ?store_name: String?) -> Peddler::APIs::Finances20240619::AmazonPayContext
+                   | (String?, String?, String?, String?, String?) -> Peddler::APIs::Finances20240619::AmazonPayContext
+
+        def self.members: () -> [ :channel, :order_type, :provider_id, :seller_store_name, :store_name ]
 
         def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Finances20240619::AmazonPayContext
 
         attr_reader channel: String?
         attr_reader order_type: String?
+        attr_reader provider_id: String?
+        attr_reader seller_store_name: String?
         attr_reader store_name: String?
 
-        def members: () -> [ :channel, :order_type, :store_name ]
-        def to_h: () -> { channel: String?, order_type: String?, store_name: String? }
+        def members: () -> [ :channel, :order_type, :provider_id, :seller_store_name, :store_name ]
+        def to_h: () -> { channel: String?, order_type: String?, provider_id: String?, seller_store_name: String?, store_name: String? }
       end
 
       class Balance < Data
@@ -89,17 +110,19 @@ module Peddler
       end
 
       class Context < Data
-        def self.new: (context_type: String, ?asin: String?, ?channel: String?, ?deferral_reason: String?, ?end_time: String?, ?fulfillment_network: String?, ?maturity_date: String?, ?order_type: String?, ?payment_date: String?, ?payment_method: String?, ?payment_reference: String?, ?payment_type: String?, ?quantity_shipped: Integer?, ?sku: String?, ?start_time: String?, ?store_name: String?) -> Peddler::APIs::Finances20240619::Context
-                    | (String, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, Integer?, String?, String?, String?) -> Peddler::APIs::Finances20240619::Context
-        def self.[]: (context_type: String, ?asin: String?, ?channel: String?, ?deferral_reason: String?, ?end_time: String?, ?fulfillment_network: String?, ?maturity_date: String?, ?order_type: String?, ?payment_date: String?, ?payment_method: String?, ?payment_reference: String?, ?payment_type: String?, ?quantity_shipped: Integer?, ?sku: String?, ?start_time: String?, ?store_name: String?) -> Peddler::APIs::Finances20240619::Context
-                   | (String, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, Integer?, String?, String?, String?) -> Peddler::APIs::Finances20240619::Context
+        def self.new: (context_type: String, ?adjustment_id: String?, ?asin: String?, ?channel: String?, ?claim_id: String?, ?deferral_reason: String?, ?end_time: String?, ?fulfillment_network: String?, ?maturity_date: String?, ?order_type: String?, ?payment_date: String?, ?payment_method: String?, ?payment_reference: String?, ?payment_type: String?, ?payments: Array[Peddler::APIs::Finances20240619::Payment]?, ?promotions: Array[Peddler::APIs::Finances20240619::Promotion]?, ?provider_id: String?, ?quantity_shipped: Integer?, ?reason_code: String?, ?reason_description: String?, ?seller_order_id: String?, ?seller_store_name: String?, ?sku: String?, ?start_time: String?, ?store_name: String?) -> Peddler::APIs::Finances20240619::Context
+                    | (String, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, Array[Peddler::APIs::Finances20240619::Payment]?, Array[Peddler::APIs::Finances20240619::Promotion]?, String?, Integer?, String?, String?, String?, String?, String?, String?, String?) -> Peddler::APIs::Finances20240619::Context
+        def self.[]: (context_type: String, ?adjustment_id: String?, ?asin: String?, ?channel: String?, ?claim_id: String?, ?deferral_reason: String?, ?end_time: String?, ?fulfillment_network: String?, ?maturity_date: String?, ?order_type: String?, ?payment_date: String?, ?payment_method: String?, ?payment_reference: String?, ?payment_type: String?, ?payments: Array[Peddler::APIs::Finances20240619::Payment]?, ?promotions: Array[Peddler::APIs::Finances20240619::Promotion]?, ?provider_id: String?, ?quantity_shipped: Integer?, ?reason_code: String?, ?reason_description: String?, ?seller_order_id: String?, ?seller_store_name: String?, ?sku: String?, ?start_time: String?, ?store_name: String?) -> Peddler::APIs::Finances20240619::Context
+                   | (String, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, String?, Array[Peddler::APIs::Finances20240619::Payment]?, Array[Peddler::APIs::Finances20240619::Promotion]?, String?, Integer?, String?, String?, String?, String?, String?, String?, String?) -> Peddler::APIs::Finances20240619::Context
 
-        def self.members: () -> [ :context_type, :asin, :channel, :deferral_reason, :end_time, :fulfillment_network, :maturity_date, :order_type, :payment_date, :payment_method, :payment_reference, :payment_type, :quantity_shipped, :sku, :start_time, :store_name ]
+        def self.members: () -> [ :context_type, :adjustment_id, :asin, :channel, :claim_id, :deferral_reason, :end_time, :fulfillment_network, :maturity_date, :order_type, :payment_date, :payment_method, :payment_reference, :payment_type, :payments, :promotions, :provider_id, :quantity_shipped, :reason_code, :reason_description, :seller_order_id, :seller_store_name, :sku, :start_time, :store_name ]
 
         def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Finances20240619::Context
 
+        attr_reader adjustment_id: String?
         attr_reader asin: String?
         attr_reader channel: String?
+        attr_reader claim_id: String?
         attr_reader context_type: String
         attr_reader deferral_reason: String?
         attr_reader end_time: String?
@@ -110,13 +133,20 @@ module Peddler
         attr_reader payment_method: String?
         attr_reader payment_reference: String?
         attr_reader payment_type: String?
+        attr_reader payments: Array[Peddler::APIs::Finances20240619::Payment]?
+        attr_reader promotions: Array[Peddler::APIs::Finances20240619::Promotion]?
+        attr_reader provider_id: String?
         attr_reader quantity_shipped: Integer?
+        attr_reader reason_code: String?
+        attr_reader reason_description: String?
+        attr_reader seller_order_id: String?
+        attr_reader seller_store_name: String?
         attr_reader sku: String?
         attr_reader start_time: String?
         attr_reader store_name: String?
 
-        def members: () -> [ :context_type, :asin, :channel, :deferral_reason, :end_time, :fulfillment_network, :maturity_date, :order_type, :payment_date, :payment_method, :payment_reference, :payment_type, :quantity_shipped, :sku, :start_time, :store_name ]
-        def to_h: () -> { context_type: String, asin: String?, channel: String?, deferral_reason: String?, end_time: String?, fulfillment_network: String?, maturity_date: String?, order_type: String?, payment_date: String?, payment_method: String?, payment_reference: String?, payment_type: String?, quantity_shipped: Integer?, sku: String?, start_time: String?, store_name: String? }
+        def members: () -> [ :context_type, :adjustment_id, :asin, :channel, :claim_id, :deferral_reason, :end_time, :fulfillment_network, :maturity_date, :order_type, :payment_date, :payment_method, :payment_reference, :payment_type, :payments, :promotions, :provider_id, :quantity_shipped, :reason_code, :reason_description, :seller_order_id, :seller_store_name, :sku, :start_time, :store_name ]
+        def to_h: () -> { context_type: String, adjustment_id: String?, asin: String?, channel: String?, claim_id: String?, deferral_reason: String?, end_time: String?, fulfillment_network: String?, maturity_date: String?, order_type: String?, payment_date: String?, payment_method: String?, payment_reference: String?, payment_type: String?, payments: Array[Peddler::APIs::Finances20240619::Payment]?, promotions: Array[Peddler::APIs::Finances20240619::Promotion]?, provider_id: String?, quantity_shipped: Integer?, reason_code: String?, reason_description: String?, seller_order_id: String?, seller_store_name: String?, sku: String?, start_time: String?, store_name: String? }
       end
 
       class Contexts < Array[Context]
@@ -269,6 +299,22 @@ module Peddler
         def to_h: () -> { marketplace_id: String?, marketplace_name: String? }
       end
 
+      class OrderContext < Data
+        def self.new: (?seller_order_id: String?) -> Peddler::APIs::Finances20240619::OrderContext
+                    | (String?) -> Peddler::APIs::Finances20240619::OrderContext
+        def self.[]: (?seller_order_id: String?) -> Peddler::APIs::Finances20240619::OrderContext
+                   | (String?) -> Peddler::APIs::Finances20240619::OrderContext
+
+        def self.members: () -> [ :seller_order_id ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Finances20240619::OrderContext
+
+        attr_reader seller_order_id: String?
+
+        def members: () -> [ :seller_order_id ]
+        def to_h: () -> { seller_order_id: String? }
+      end
+
       class PartnerMetadata < Data
         def self.new: (?account_type: String?, ?marketplace_id: String?, ?partner_id: String?) -> Peddler::APIs::Finances20240619::PartnerMetadata
                     | (String?, String?, String?) -> Peddler::APIs::Finances20240619::PartnerMetadata
@@ -287,13 +333,30 @@ module Peddler
         def to_h: () -> { account_type: String?, marketplace_id: String?, partner_id: String? }
       end
 
-      class PaymentsContext < Data
-        def self.new: (?payment_date: String?, ?payment_method: String?, ?payment_reference: String?, ?payment_type: String?) -> Peddler::APIs::Finances20240619::PaymentsContext
-                    | (String?, String?, String?, String?) -> Peddler::APIs::Finances20240619::PaymentsContext
-        def self.[]: (?payment_date: String?, ?payment_method: String?, ?payment_reference: String?, ?payment_type: String?) -> Peddler::APIs::Finances20240619::PaymentsContext
-                   | (String?, String?, String?, String?) -> Peddler::APIs::Finances20240619::PaymentsContext
+      class Payment < Data
+        def self.new: (?account_tail: String?, ?payment_method: String?) -> Peddler::APIs::Finances20240619::Payment
+                    | (String?, String?) -> Peddler::APIs::Finances20240619::Payment
+        def self.[]: (?account_tail: String?, ?payment_method: String?) -> Peddler::APIs::Finances20240619::Payment
+                   | (String?, String?) -> Peddler::APIs::Finances20240619::Payment
 
-        def self.members: () -> [ :payment_date, :payment_method, :payment_reference, :payment_type ]
+        def self.members: () -> [ :account_tail, :payment_method ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Finances20240619::Payment
+
+        attr_reader account_tail: String?
+        attr_reader payment_method: String?
+
+        def members: () -> [ :account_tail, :payment_method ]
+        def to_h: () -> { account_tail: String?, payment_method: String? }
+      end
+
+      class PaymentsContext < Data
+        def self.new: (?payment_date: String?, ?payment_method: String?, ?payment_reference: String?, ?payment_type: String?, ?payments: Array[Peddler::APIs::Finances20240619::Payment]?) -> Peddler::APIs::Finances20240619::PaymentsContext
+                    | (String?, String?, String?, String?, Array[Peddler::APIs::Finances20240619::Payment]?) -> Peddler::APIs::Finances20240619::PaymentsContext
+        def self.[]: (?payment_date: String?, ?payment_method: String?, ?payment_reference: String?, ?payment_type: String?, ?payments: Array[Peddler::APIs::Finances20240619::Payment]?) -> Peddler::APIs::Finances20240619::PaymentsContext
+                   | (String?, String?, String?, String?, Array[Peddler::APIs::Finances20240619::Payment]?) -> Peddler::APIs::Finances20240619::PaymentsContext
+
+        def self.members: () -> [ :payment_date, :payment_method, :payment_reference, :payment_type, :payments ]
 
         def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Finances20240619::PaymentsContext
 
@@ -301,9 +364,10 @@ module Peddler
         attr_reader payment_method: String?
         attr_reader payment_reference: String?
         attr_reader payment_type: String?
+        attr_reader payments: Array[Peddler::APIs::Finances20240619::Payment]?
 
-        def members: () -> [ :payment_date, :payment_method, :payment_reference, :payment_type ]
-        def to_h: () -> { payment_date: String?, payment_method: String?, payment_reference: String?, payment_type: String? }
+        def members: () -> [ :payment_date, :payment_method, :payment_reference, :payment_type, :payments ]
+        def to_h: () -> { payment_date: String?, payment_method: String?, payment_reference: String?, payment_type: String?, payments: Array[Peddler::APIs::Finances20240619::Payment]? }
       end
 
       class ProductContext < Data
@@ -323,6 +387,58 @@ module Peddler
 
         def members: () -> [ :asin, :fulfillment_network, :quantity_shipped, :sku ]
         def to_h: () -> { asin: String?, fulfillment_network: String?, quantity_shipped: Integer?, sku: String? }
+      end
+
+      class Promotion < Data
+        def self.new: (?promotion_description: String?, ?promotion_details: Peddler::APIs::Finances20240619::PromotionDetails?, ?promotion_id: String?, ?promotion_type: String?) -> Peddler::APIs::Finances20240619::Promotion
+                    | (String?, Peddler::APIs::Finances20240619::PromotionDetails?, String?, String?) -> Peddler::APIs::Finances20240619::Promotion
+        def self.[]: (?promotion_description: String?, ?promotion_details: Peddler::APIs::Finances20240619::PromotionDetails?, ?promotion_id: String?, ?promotion_type: String?) -> Peddler::APIs::Finances20240619::Promotion
+                   | (String?, Peddler::APIs::Finances20240619::PromotionDetails?, String?, String?) -> Peddler::APIs::Finances20240619::Promotion
+
+        def self.members: () -> [ :promotion_description, :promotion_details, :promotion_id, :promotion_type ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Finances20240619::Promotion
+
+        attr_reader promotion_description: String?
+        attr_reader promotion_details: Peddler::APIs::Finances20240619::PromotionDetails?
+        attr_reader promotion_id: String?
+        attr_reader promotion_type: String?
+
+        def members: () -> [ :promotion_description, :promotion_details, :promotion_id, :promotion_type ]
+        def to_h: () -> { promotion_description: String?, promotion_details: Peddler::APIs::Finances20240619::PromotionDetails?, promotion_id: String?, promotion_type: String? }
+      end
+
+      class PromotionContext < Data
+        def self.new: (?promotions: Array[Peddler::APIs::Finances20240619::Promotion]?) -> Peddler::APIs::Finances20240619::PromotionContext
+                    | (Array[Peddler::APIs::Finances20240619::Promotion]?) -> Peddler::APIs::Finances20240619::PromotionContext
+        def self.[]: (?promotions: Array[Peddler::APIs::Finances20240619::Promotion]?) -> Peddler::APIs::Finances20240619::PromotionContext
+                   | (Array[Peddler::APIs::Finances20240619::Promotion]?) -> Peddler::APIs::Finances20240619::PromotionContext
+
+        def self.members: () -> [ :promotions ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Finances20240619::PromotionContext
+
+        attr_reader promotions: Array[Peddler::APIs::Finances20240619::Promotion]?
+
+        def members: () -> [ :promotions ]
+        def to_h: () -> { promotions: Array[Peddler::APIs::Finances20240619::Promotion]? }
+      end
+
+      class PromotionDetails < Data
+        def self.new: (?payment_event_id: String?, ?redemption_count: Integer?) -> Peddler::APIs::Finances20240619::PromotionDetails
+                    | (String?, Integer?) -> Peddler::APIs::Finances20240619::PromotionDetails
+        def self.[]: (?payment_event_id: String?, ?redemption_count: Integer?) -> Peddler::APIs::Finances20240619::PromotionDetails
+                   | (String?, Integer?) -> Peddler::APIs::Finances20240619::PromotionDetails
+
+        def self.members: () -> [ :payment_event_id, :redemption_count ]
+
+        def self.parse: (?Hash[String | Symbol, untyped], **untyped) -> Peddler::APIs::Finances20240619::PromotionDetails
+
+        attr_reader payment_event_id: String?
+        attr_reader redemption_count: Integer?
+
+        def members: () -> [ :payment_event_id, :redemption_count ]
+        def to_h: () -> { payment_event_id: String?, redemption_count: Integer? }
       end
 
       class RelatedIdentifier < Data

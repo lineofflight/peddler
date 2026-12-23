@@ -2,19 +2,56 @@
 // Source: finances-api-model/finances_2024-06-19.json
 
 #![allow(clippy::doc_lazy_continuation)]
+/// Additional information about an adjustment or reimbursement.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct AdjustmentContext {
+    /// The identifier of the adjustment or reimbursement.
+    #[serde(
+        rename = "adjustmentId",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adjustment_id: ::std::option::Option<::std::string::String>,
+    /// The identifier of the claim that led to the reimbursement, such as a SAFE-T claim or an Amazon Shipping claim.
+    #[serde(rename = "claimId", skip_serializing_if = "::std::option::Option::is_none")]
+    pub claim_id: ::std::option::Option<::std::string::String>,
+    /// The reason code for the adjustment.
+    #[serde(
+        rename = "reasonCode",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reason_code: ::std::option::Option<::std::string::String>,
+    /// The description of the reason code.
+    #[serde(
+        rename = "reasonDescription",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reason_description: ::std::option::Option<::std::string::String>,
+}
 /// Additional information related to Amazon Pay.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct AmazonPayContext {
-    /// The channel of the transaction. For example: `MFN`.
+    /// The sales channel for the transaction.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub channel: ::std::option::Option<::std::string::String>,
-    /// The order type of the transaction.
+    /// **Deprecated.** Not returned. The order type of the transaction.
     #[serde(
         rename = "orderType",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub order_type: ::std::option::Option<::std::string::String>,
-    /// The name of the store that is related to the transaction.
+    /// The Amazon-defined identifier of the solution provider.
+    #[serde(
+        rename = "providerId",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub provider_id: ::std::option::Option<::std::string::String>,
+    /// The seller's store name where the payment event occurred.
+    #[serde(
+        rename = "sellerStoreName",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub seller_store_name: ::std::option::Option<::std::string::String>,
+    /// **Deprecated.** Not returned. Use `sellerStoreName`. The name of the store that is related to the transaction.
     #[serde(
         rename = "storeName",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -173,12 +210,21 @@ pub struct BusinessContext {
 /// Additional information about the item.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct Context {
+    /// The identifier of the adjustment or reimbursement.
+    #[serde(
+        rename = "adjustmentId",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub adjustment_id: ::std::option::Option<::std::string::String>,
     /// The Amazon Standard Identification Number (ASIN) of the item.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub asin: ::std::option::Option<::std::string::String>,
-    /// The channel of the transaction. For example: `MFN`.
+    /// The sales channel for the transaction.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub channel: ::std::option::Option<::std::string::String>,
+    /// The identifier of the claim that led to the reimbursement, such as a SAFE-T claim or an Amazon Shipping claim.
+    #[serde(rename = "claimId", skip_serializing_if = "::std::option::Option::is_none")]
+    pub claim_id: ::std::option::Option<::std::string::String>,
     /// The type of context.
     #[serde(rename = "contextType")]
     pub context_type: ::std::string::String,
@@ -205,42 +251,78 @@ pub struct Context {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub maturity_date: ::std::option::Option<Date>,
-    /// The order type of the transaction.
+    /// **Deprecated.** Not returned. The order type of the transaction.
     #[serde(
         rename = "orderType",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub order_type: ::std::option::Option<::std::string::String>,
-    /// The date of the payment.
+    /// **Deprecated.** Not returned. The date of the payment.
     #[serde(
         rename = "paymentDate",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub payment_date: ::std::option::Option<Date>,
-    /// The method of payment.
+    /// **Deprecated.** Not returned. Use `payments[].paymentMethod`. The method of payment.
     #[serde(
         rename = "paymentMethod",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub payment_method: ::std::option::Option<::std::string::String>,
-    /// The reference number of the payment.
+    /// **Deprecated.** Not returned. The reference number of the payment.
     #[serde(
         rename = "paymentReference",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub payment_reference: ::std::option::Option<::std::string::String>,
-    /// The type of payment.
+    /// **Deprecated.** Not returned. The type of payment.
     #[serde(
         rename = "paymentType",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub payment_type: ::std::option::Option<::std::string::String>,
+    /// The payment instruments that were charged for the transaction. There is one entry per instrument.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub payments: ::std::option::Option<::std::vec::Vec<Payment>>,
+    /// The promotions that are applied, with their details.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub promotions: ::std::option::Option<::std::vec::Vec<Promotion>>,
+    /// The Amazon-defined identifier of the solution provider.
+    #[serde(
+        rename = "providerId",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub provider_id: ::std::option::Option<::std::string::String>,
     /// The quantity of the item shipped.
     #[serde(
         rename = "quantityShipped",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub quantity_shipped: ::std::option::Option<i32>,
+    /// The reason code for the adjustment.
+    #[serde(
+        rename = "reasonCode",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reason_code: ::std::option::Option<::std::string::String>,
+    /// The description of the reason code.
+    #[serde(
+        rename = "reasonDescription",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub reason_description: ::std::option::Option<::std::string::String>,
+    /// The order identifier that the seller assigned to the order.
+    #[serde(
+        rename = "sellerOrderId",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub seller_order_id: ::std::option::Option<::std::string::String>,
+    /// The seller's store name where the payment event occurred.
+    #[serde(
+        rename = "sellerStoreName",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub seller_store_name: ::std::option::Option<::std::string::String>,
     /// The Stock Keeping Unit (SKU) of the item.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub sku: ::std::option::Option<::std::string::String>,
@@ -400,7 +482,7 @@ pub struct Item {
 pub struct ItemRelatedIdentifier {
     /// Enumerated set of related item identifier names for the item.
     ///
-    /// Known values: `ORDER_ADJUSTMENT_ITEM_ID`, `COUPON_ID`, `REMOVAL_SHIPMENT_ITEM_ID`, `TRANSACTION_ID`, `INVOICE_ID`. Other values may be returned by Amazon.
+    /// Known values: `ORDER_ADJUSTMENT_ITEM_ID`, `COUPON_ID`, `REMOVAL_SHIPMENT_ITEM_ID`, `TRANSACTION_ID`. Other values may be returned by Amazon.
     #[serde(
         rename = "itemRelatedIdentifierName",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -490,6 +572,16 @@ pub struct MarketplaceDetails {
     )]
     pub marketplace_name: ::std::option::Option<::std::string::String>,
 }
+/// Additional information about the order.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct OrderContext {
+    /// The order identifier that the seller assigned to the order.
+    #[serde(
+        rename = "sellerOrderId",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub seller_order_id: ::std::option::Option<::std::string::String>,
+}
 /// Metadata that describes the seller.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct PartnerMetadata {
@@ -512,33 +604,54 @@ pub struct PartnerMetadata {
     )]
     pub partner_id: ::std::option::Option<::std::string::String>,
 }
-/// Additional information related to payments-related transactions.
+/// A payment instrument that was charged for a transaction.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
-pub struct PaymentsContext {
-    /// The date of the payment.
+pub struct Payment {
+    /// The last four digits of the payment instrument.
     #[serde(
-        rename = "paymentDate",
+        rename = "accountTail",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub payment_date: ::std::option::Option<Date>,
-    /// The method of payment.
+    pub account_tail: ::std::option::Option<::std::string::String>,
+    /// The type of payment instrument.
+    ///
+    /// **Example:** `Visa`
     #[serde(
         rename = "paymentMethod",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub payment_method: ::std::option::Option<::std::string::String>,
-    /// The reference number of the payment.
+}
+/// Additional information related to payments-related transactions.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct PaymentsContext {
+    /// **Deprecated.** Not returned. The date of the payment.
+    #[serde(
+        rename = "paymentDate",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub payment_date: ::std::option::Option<Date>,
+    /// **Deprecated.** Not returned. Use `payments[].paymentMethod`. The method of payment.
+    #[serde(
+        rename = "paymentMethod",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub payment_method: ::std::option::Option<::std::string::String>,
+    /// **Deprecated.** Not returned. The reference number of the payment.
     #[serde(
         rename = "paymentReference",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub payment_reference: ::std::option::Option<::std::string::String>,
-    /// The type of payment.
+    /// **Deprecated.** Not returned. The type of payment.
     #[serde(
         rename = "paymentType",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub payment_type: ::std::option::Option<::std::string::String>,
+    /// The payment instruments that were charged for the transaction. There is one entry per instrument.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub payments: ::std::option::Option<::std::vec::Vec<Payment>>,
 }
 /// Additional information related to the product.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
@@ -562,12 +675,65 @@ pub struct ProductContext {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub sku: ::std::option::Option<::std::string::String>,
 }
+/// Details of an applied promotion, such as its identifier, type, and description.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct Promotion {
+    /// The description of the promotion.
+    #[serde(
+        rename = "promotionDescription",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub promotion_description: ::std::option::Option<::std::string::String>,
+    /// Additional details for the promotion.
+    #[serde(
+        rename = "promotionDetails",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub promotion_details: ::std::option::Option<PromotionDetails>,
+    /// An identifier for the promotion.
+    #[serde(
+        rename = "promotionId",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub promotion_id: ::std::option::Option<::std::string::String>,
+    /// The type of promotion.
+    ///
+    /// **Example:** `Coupon`
+    #[serde(
+        rename = "promotionType",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub promotion_type: ::std::option::Option<::std::string::String>,
+}
+/// Additional information about promotions.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct PromotionContext {
+    /// The promotions that are applied, with their details.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub promotions: ::std::option::Option<::std::vec::Vec<Promotion>>,
+}
+/// Additional details for the promotion.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+pub struct PromotionDetails {
+    /// The identifier of the payment event that the promotion is associated with.
+    #[serde(
+        rename = "paymentEventId",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub payment_event_id: ::std::option::Option<::std::string::String>,
+    /// The number of times the promotion was redeemed.
+    #[serde(
+        rename = "redemptionCount",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub redemption_count: ::std::option::Option<i64>,
+}
 /// Related business identifier of the transaction.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 pub struct RelatedIdentifier {
     /// An enumerated set of related business identifier names.
     ///
-    /// Known values: `ORDER_ID`, `SHIPMENT_ID`, `FINANCIAL_EVENT_GROUP_ID`, `REFUND_ID`, `INVOICE_ID`, `DISBURSEMENT_ID`, `TRANSFER_ID`, `DEFERRED_TRANSACTION_ID`, `RELEASE_TRANSACTION_ID`, `SETTLEMENT_ID`, `ADJUSTMENT_EVENT_ID`, `SELLER_REMOVAL_ORDER_ID`. Other values may be returned by Amazon.
+    /// Known values: `ORDER_ID`, `SHIPMENT_ID`, `FINANCIAL_EVENT_GROUP_ID`, `REFUND_ID`, `INVOICE_ID`, `DISBURSEMENT_ID`, `TRANSFER_ID`, `DEFERRED_TRANSACTION_ID`, `RELEASE_TRANSACTION_ID`, `SETTLEMENT_ID`. Other values may be returned by Amazon.
     #[serde(
         rename = "relatedIdentifierName",
         skip_serializing_if = "::std::option::Option::is_none"

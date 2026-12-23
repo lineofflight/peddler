@@ -9,13 +9,19 @@ module Peddler
     module Finances20240619
       # Additional information related to Amazon Pay.
       AmazonPayContext = Structure.new do
-        # The channel of the transaction. For example: `MFN`.
+        # The sales channel for the transaction.
         attribute?(:channel, String)
 
-        # The order type of the transaction.
+        # **Deprecated.** Not returned. The order type of the transaction.
         attribute?(:order_type, String, from: "orderType")
 
-        # The name of the store that is related to the transaction.
+        # The Amazon-defined identifier of the solution provider.
+        attribute?(:provider_id, String, from: "providerId")
+
+        # The seller's store name where the payment event occurred.
+        attribute?(:seller_store_name, String, from: "sellerStoreName")
+
+        # **Deprecated.** Not returned. Use `sellerStoreName`. The name of the store that is related to the transaction.
         attribute?(:store_name, String, from: "storeName")
       end
     end

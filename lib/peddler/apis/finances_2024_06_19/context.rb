@@ -12,11 +12,17 @@ module Peddler
         # The type of context.
         attribute(:context_type, String, null: false, from: "contextType")
 
+        # The identifier of the adjustment or reimbursement.
+        attribute?(:adjustment_id, String, from: "adjustmentId")
+
         # The Amazon Standard Identification Number (ASIN) of the item.
         attribute?(:asin, String)
 
-        # The channel of the transaction. For example: `MFN`.
+        # The sales channel for the transaction.
         attribute?(:channel, String)
+
+        # The identifier of the claim that led to the reimbursement, such as a SAFE-T claim or an Amazon Shipping claim.
+        attribute?(:claim_id, String, from: "claimId")
 
         # The deferral policy applied to the transaction.
         #
@@ -32,23 +38,44 @@ module Peddler
         # The release date of the transaction.
         attribute?(:maturity_date, String, from: "maturityDate")
 
-        # The order type of the transaction.
+        # **Deprecated.** Not returned. The order type of the transaction.
         attribute?(:order_type, String, from: "orderType")
 
-        # The date of the payment.
+        # **Deprecated.** Not returned. The date of the payment.
         attribute?(:payment_date, String, from: "paymentDate")
 
-        # The method of payment.
+        # **Deprecated.** Not returned. Use `payments[].paymentMethod`. The method of payment.
         attribute?(:payment_method, String, from: "paymentMethod")
 
-        # The reference number of the payment.
+        # **Deprecated.** Not returned. The reference number of the payment.
         attribute?(:payment_reference, String, from: "paymentReference")
 
-        # The type of payment.
+        # **Deprecated.** Not returned. The type of payment.
         attribute?(:payment_type, String, from: "paymentType")
+
+        # The payment instruments that were charged for the transaction. There is one entry per instrument.
+        attribute?(:payments, [Payment])
+
+        # The promotions that are applied, with their details.
+        attribute?(:promotions, [Promotion])
+
+        # The Amazon-defined identifier of the solution provider.
+        attribute?(:provider_id, String, from: "providerId")
 
         # The quantity of the item shipped.
         attribute?(:quantity_shipped, Integer, from: "quantityShipped")
+
+        # The reason code for the adjustment.
+        attribute?(:reason_code, String, from: "reasonCode")
+
+        # The description of the reason code.
+        attribute?(:reason_description, String, from: "reasonDescription")
+
+        # The order identifier that the seller assigned to the order.
+        attribute?(:seller_order_id, String, from: "sellerOrderId")
+
+        # The seller's store name where the payment event occurred.
+        attribute?(:seller_store_name, String, from: "sellerStoreName")
 
         # The Stock Keeping Unit (SKU) of the item.
         attribute?(:sku, String)

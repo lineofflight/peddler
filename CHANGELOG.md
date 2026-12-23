@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+### Models
+
+- **Added**: Finances 2024-06-19: `payments` and `promotions` fields on `Context`, `adjustment_id`, `claim_id`, `reason_code`, `reason_description`, `provider_id`, `seller_order_id`, and `seller_store_name` fields on `Context`/related contexts, backed by new `AdjustmentContext`, `OrderContext`, `Payment`, `Promotion`, `PromotionContext`, and `PromotionDetails` types
+- **Changed**: Finances 2024-06-19: `Context` and `PaymentsContext` fields for order type, payment date, method, reference, and type, plus `store_name`, are now documented as deprecated and no longer returned
+
 ## [6.0.0.pre.1] - 2026-12-22
 
 Peddler 6 sends its requests through a Rust core that ships with the gem as a native extension. See [UPGRADING.md](UPGRADING.md#from-v5x-to-v60) for what to change in an application.
