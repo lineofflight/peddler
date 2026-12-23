@@ -723,3 +723,5 @@ All notable changes to this project will be documented in this file. This projec
 [1.1.0]: https://github.com/hakanensari/peddler/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/hakanensari/peddler/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/hakanensari/peddler/compare/v1.0.0...v1.0.1
+- **Added**: Finances 2024-06-19: `payments` and `promotions` fields on `Context`, `adjustment_id`, `claim_id`, `reason_code`, `reason_description`, `provider_id`, `seller_order_id`, and `seller_store_name` fields on `Context`/related contexts, backed by new `AdjustmentContext`, `OrderContext`, `Payment`, `Promotion`, `PromotionContext`, and `PromotionDetails` types
+- **Changed**: Finances 2024-06-19: `Context` and `PaymentsContext` fields for order type, payment date, method, reference, and type, plus `store_name`, are now documented as deprecated and no longer returned
