@@ -19,7 +19,7 @@ A prerelease is a version with a letter in it, such as `6.0.0.pre.1`. RubyGems i
 ## 2. Tag
 
 ```sh
-git tag v6.0.0
+git tag -m "Version 6.0.0" v6.0.0
 git push origin v6.0.0
 ```
 
