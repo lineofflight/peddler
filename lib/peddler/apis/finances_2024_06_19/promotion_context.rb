@@ -6,10 +6,10 @@ require "structure"
 
 module Peddler
   module APIs
-    class Finances20240619
+    module Finances20240619
       # Additional information about promotions.
       PromotionContext = Structure.new do
-        # @return [Array<Promotion>] The promotions that are applied, with their details.
+        # The promotions that are applied, with their details.
         attribute?(:promotions, [Promotion])
       end
     end
