@@ -23,7 +23,7 @@ git tag -m "Version 6.0.0" v6.0.0
 git push origin v6.0.0
 ```
 
-The tag's push makes the GitHub Release from the changelog entry (`release` in `.github/workflows/ci.yml`), marked as a prerelease when the version has a letter in it. **Never run** in this form.
+The tag's push makes the GitHub Release from the changelog entry (`release` in `.github/workflows/ci.yml`), marked as a prerelease when the version has a letter in it.
 
 ## 3. Build the artifacts on the tag
 
@@ -97,7 +97,7 @@ gem push artifacts/gem-x64-mingw-ucrt/peddler-6.0.0-x64-mingw-ucrt.gem
 gem push artifacts/source-gem/peddler-6.0.0.gem
 ```
 
-RubyGems asks for a one-time password each time: the gem requires MFA. Pushing a platform gem is **never run**.
+RubyGems asks for a one-time password each time: the gem requires MFA. One password lasts for all ten when the pushes follow each other at once: pass it as `--otp`.
 
 A pushed gem can be yanked but its version can't be used again. If a push fails partway, fix what failed and push the rest. Don't rebuild.
 
