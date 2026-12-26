@@ -271,6 +271,7 @@ async fn a_failing_token_source_is_the_auth_error_and_sends_nothing() {
     let rejected = AuthError::Rejected {
         status: 400,
         code: Some("invalid_grant".into()),
+        retry_after: None,
     };
     for (reply, expected) in [
         (Err(rejected.clone()), Error::Authentication(rejected)),
@@ -376,7 +377,8 @@ async fn lwa_source_failure_is_the_auth_error_and_the_next_call_recovers() {
         err,
         Error::Authentication(AuthError::Rejected {
             status: 401,
-            code: Some("invalid_grant".into())
+            code: Some("invalid_grant".into()),
+            retry_after: None
         })
     );
     assert!(!format!("{err:?}").contains("dummy-secret"));

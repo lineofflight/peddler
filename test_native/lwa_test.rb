@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "time"
 require_relative "test_helper"
 
 # Each test checks one protocol or lifecycle interaction.
@@ -67,6 +68,27 @@ class LwaTest < NativeTest
       error = assert_raises(ArgumentError, &call)
 
       refute_match(/secret\+&/, error.message)
+    end
+  end
+
+  def test_a_throttled_grant_keeps_the_seconds_retry_after_asks_for
+    {
+      "7" => 7..7,
+      (Time.now + 3600).httpdate => 3590..3600,
+      (Time.now - 3600).httpdate => 0..0,
+      "soon" => nil,
+      nil => nil,
+    }.each do |value, expected|
+      headers = value ? [["Retry-After", value]] : []
+      serve(handler: ->(socket, *) { respond(socket, status: 429, headers: headers) }) do |url|
+        error = assert_raises(Peddler::AuthenticationError, value.inspect) { onboarding(url).refresh(refresh_token: "r") }
+
+        assert_equal(429, error.status)
+        next assert_nil(error.retry_after, value.inspect) unless expected
+
+        assert_kind_of(Integer, error.retry_after)
+        assert_includes(expected, error.retry_after)
+      end
     end
   end
 

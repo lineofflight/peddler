@@ -18,13 +18,19 @@ module Peddler
 
     @code: String?
 
+    @retry_after: Integer?
+
     # The HTTP status when Login with Amazon rejected the request
     attr_reader status: Integer?
 
     # What Login with Amazon names as the problem, such as "invalid_client" or "invalid_grant"
     attr_reader code: String?
 
-    def initialize: (String message, ?Integer? status, ?code: String?) -> void
+    # The seconds to wait before another request, when Login with Amazon sent a `Retry-After` header, as it may with a
+    # 429. A date in the header counts as the seconds that were left until it.
+    attr_reader retry_after: Integer?
+
+    def initialize: (String message, ?Integer? status, ?code: String?, ?retry_after: Integer?) -> void
 
     # Supports pattern matching on status and code
     #

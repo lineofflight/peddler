@@ -4,6 +4,7 @@ use super::{
 };
 use magnus::{Error, RModule, Ruby, function, method, prelude::*};
 use peddler::auth::{AuthError, LwaClient};
+use std::time::Duration;
 
 const LWA_ENDPOINT: &str =
     "lwa_endpoint must be a URL (https, or http on a loopback host) without credentials or a query";
@@ -15,14 +16,28 @@ type Tokens = (String, Option<String>, String, u64, Option<String>);
 #[magnus::wrap(class = "Peddler::Native::LwaEngine", free_immediately)]
 pub(super) struct LwaEngine(ForkOwned<(&'static Shared, LwaClient)>);
 
+/// Seconds rounded up, so that a caller who waits them has waited long enough.
+fn whole_seconds(wait: Duration) -> u64 {
+    wait.as_secs()
+        .saturating_add(u64::from(wait.subsec_nanos() > 0))
+}
+
 fn auth_error(ruby: &Ruby, error: AuthError) -> Error {
     let message = error.to_string();
-    let (status, code) = match error {
-        AuthError::Rejected { status, code } => (Some(status), code),
-        _ => (None, None),
+    let (status, code, retry_after) = match error {
+        AuthError::Rejected {
+            status,
+            code,
+            retry_after,
+        } => (Some(status), code, retry_after.map(whole_seconds)),
+        _ => (None, None, None),
     };
     let class = peddler_const::<magnus::RClass>(ruby, "AuthenticationError");
-    let arguments = (message, status, magnus::kwargs!("code" => code));
+    let arguments = (
+        message,
+        status,
+        magnus::kwargs!("code" => code, "retry_after" => retry_after),
+    );
     match class.and_then(|c| c.funcall::<_, _, magnus::Exception>("new", arguments)) {
         Ok(e) => Error::from(e),
         Err(e) => e,

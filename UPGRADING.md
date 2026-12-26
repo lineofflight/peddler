@@ -74,7 +74,7 @@ access_token = lwa.client_credentials(scope: "sellingpartnerapi::notifications")
 
 The readers `client_id`, `client_secret`, `options` and `grant_type` of a `Peddler::LWA`, and `Peddler::LWA::URL`, are gone. A grant with a blank argument raises `ArgumentError` that names it, such as `refresh_token must be a UTF-8 String that is not blank`, and sends nothing.
 
-A rejected token request raises `Peddler::AuthenticationError`, which is not a `Peddler::Error`. It has `status` and `code`, such as `"invalid_grant"`. Its message is `authentication rejected (400)`, with the status: the description Amazon sends, which was v5's message, is not kept.
+A rejected token request raises `Peddler::AuthenticationError`, which is not a `Peddler::Error`. It has `status` and `code`, such as `"invalid_grant"`, and `retry_after`, the seconds a `Retry-After` header asks to wait, if there is one. Its message is `authentication rejected (400)`, with the status: the description Amazon sends, which was v5's message, is not kept.
 
 **Before (v5):**
 ```ruby

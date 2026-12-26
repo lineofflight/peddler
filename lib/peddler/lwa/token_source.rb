@@ -106,7 +106,8 @@ module Peddler
       #: (StandardError error) -> StandardError
       def replica(error)
         case error
-        when AuthenticationError then error.class.new(error.message, error.status, code: error.code)
+        when AuthenticationError
+          error.class.new(error.message, error.status, code: error.code, retry_after: error.retry_after)
         else error.class.new(error.message)
         end
       end

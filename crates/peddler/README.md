@@ -169,7 +169,7 @@ let client = peddler::Client::new("https://sellingpartnerapi-eu.amazon.com", &to
 let grantless = lwa.client_credentials("sellingpartnerapi::notifications").await?;
 ```
 
-`LwaTokens` has `access_token`, `refresh_token`, `token_type`, `expires_in` and `scope`, and hides its tokens in `Debug`. A rejection is `AuthError::Rejected { status, code }`, where `code` is what Amazon names, such as `invalid_grant`.
+`LwaTokens` has `access_token`, `refresh_token`, `token_type`, `expires_in` and `scope`, and hides its tokens in `Debug`. A rejection is `AuthError::Rejected { status, code, retry_after }`, where `code` is what Amazon names, such as `invalid_grant`, and `retry_after` is how long a `Retry-After` header asks to wait.
 
 An access token lasts 1 hour. In place of a fixed token, give the client a `TokenSource`: an async closure that returns the token. The client asks it before every attempt and keeps nothing it returns, so the closure decides where tokens live. Read them from a cache that your processes share.
 

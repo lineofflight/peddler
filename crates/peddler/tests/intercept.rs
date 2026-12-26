@@ -315,7 +315,11 @@ async fn a_grant_is_an_exchange_of_its_form_and_reads_the_answer_as_a_reply() {
     let tokens = br#"{"access_token":"granted","token_type":"bearer","expires_in":3600}"#;
     let script = Script::new(vec![
         Step::Answer(200, vec![], tokens.to_vec()),
-        Step::Answer(400, vec![], br#"{"error":"invalid_grant"}"#.to_vec()),
+        Step::Answer(
+            400,
+            vec![("retry-after", "7")],
+            br#"{"error":"invalid_grant"}"#.to_vec(),
+        ),
         Step::Answer(200, vec![], vec![b' '; 64 * 1024 + 1]),
     ]);
     let lwa = lwa(&script);
@@ -325,7 +329,8 @@ async fn a_grant_is_an_exchange_of_its_form_and_reads_the_answer_as_a_reply() {
         rejected,
         AuthError::Rejected {
             status: 400,
-            code: Some("invalid_grant".into())
+            code: Some("invalid_grant".into()),
+            retry_after: Some(Duration::from_secs(7))
         }
     );
     // A reply is no larger than one from the network may be.

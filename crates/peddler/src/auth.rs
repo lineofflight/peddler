@@ -5,10 +5,16 @@
 //! `LwaClient::source_for_refresh_token` is an optional source that keeps one token
 //! in this process.
 
-use crate::url;
+use crate::{intercept::pairs, policy::retry_after, url};
 use futures_util::StreamExt;
 use reqwest::{Url, header::HeaderValue};
-use std::{fmt, future::Future, pin::Pin, sync::Arc, time::Duration};
+use std::{
+    fmt,
+    future::Future,
+    pin::Pin,
+    sync::Arc,
+    time::{Duration, SystemTime},
+};
 use tokio::time::Instant;
 
 mod lwa;
@@ -65,6 +71,9 @@ pub enum AuthError {
         status: u16,
         /// What LWA names as the problem.
         code: Option<String>,
+        /// How long `Retry-After` asks to wait, as the reply to a throttled request may:
+        /// its seconds, or the time that was left until its date.
+        retry_after: Option<Duration>,
     },
     /// The request took longer than the timeout, or the system gave up on its connection.
     Timeout,
@@ -121,7 +130,8 @@ async fn read_response<T: serde::de::DeserializeOwned>(
     response: reqwest::Response,
 ) -> Result<T, AuthError> {
     let status = response.status().as_u16();
-    decode(status, read_body(response).await)
+    let headers = pairs(response.headers());
+    decode(status, &headers, read_body(response).await)
 }
 
 /// Like `read_response`, for the whole reply an interceptor gave.
@@ -131,18 +141,23 @@ fn read_reply<T: serde::de::DeserializeOwned>(reply: crate::Response) -> Result<
     } else {
         Ok(reply.body)
     };
-    decode(reply.status, body)
+    decode(reply.status, &reply.headers, body)
 }
 
 /// What a reply inside 2xx holds, or the rejection of one outside.
 fn decode<T: serde::de::DeserializeOwned>(
     status: u16,
+    headers: &[(String, String)],
     body: Result<Vec<u8>, AuthError>,
 ) -> Result<T, AuthError> {
     if !(200..300).contains(&status) {
         // Nothing else of a rejection is kept: not the description, not the body.
         let code = body.ok().and_then(error_code);
-        return Err(AuthError::Rejected { status, code });
+        return Err(AuthError::Rejected {
+            status,
+            code,
+            retry_after: retry_after(headers, SystemTime::now()),
+        });
     }
     serde_json::from_slice(&body?).map_err(|_| AuthError::InvalidResponse)
 }

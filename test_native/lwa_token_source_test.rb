@@ -14,7 +14,7 @@ class LwaTokenSourceTest < NativeTest
 
       exchanges << body
       gate&.pop
-      next [401, JSON.generate(error: rejections.shift, error_description: "sensitive description")] unless rejections.empty?
+      next [401, JSON.generate(error: rejections.shift, error_description: "sensitive description"), { "Retry-After" => "9" }] unless rejections.empty?
 
       [200, JSON.generate(access_token: "access-#{exchanges.size}", token_type: "bearer", expires_in: expires_in)]
     end
@@ -92,7 +92,7 @@ class LwaTokenSourceTest < NativeTest
       assert_equal(3, errors.map(&:object_id).uniq.size)
       errors.each do |error|
         assert_instance_of(Peddler::AuthenticationError, error)
-        assert_equal(["invalid_grant", 401], [error.code, error.status])
+        assert_equal(["invalid_grant", 401, 9], [error.code, error.status, error.retry_after])
         refute_match(/sensitive/, "#{error.message} #{error.inspect}")
       end
       # Nothing was kept, so the next call asks again.

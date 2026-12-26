@@ -175,7 +175,7 @@ lwa = Peddler::LWA.new(
 
 `Peddler::LWA` makes one request per call and keeps nothing. The tokens it returns have `access_token`, `refresh_token`, `token_type`, `expires_in` and `scope`.
 
-If Amazon rejects a request, it raises `Peddler::AuthenticationError` with the HTTP `status` and Amazon's `code`, such as `"invalid_grant"`. A blank argument raises `ArgumentError` before anything is sent, such as `refresh_token must be a UTF-8 String that is not blank`.
+If Amazon rejects a request, it raises `Peddler::AuthenticationError` with the HTTP `status` and Amazon's `code`, such as `"invalid_grant"`. If the response has a `Retry-After` header, as one to a throttled request may, `retry_after` is the seconds it asks to wait. Peddler doesn't retry a token request. A blank argument raises `ArgumentError` before anything is sent, such as `refresh_token must be a UTF-8 String that is not blank`.
 
 ## The client
 
@@ -409,7 +409,7 @@ A failure that is not an HTTP error response from the API has a class of its own
 | `Peddler::TransportError` | A request got no response: DNS, connection or TLS failed. |
 | `Peddler::TimeoutError` | The last attempt of a call ran past its `timeout:`, or its connection died without a word. So did a token request, or the request that looks a document up or creates one. A `Peddler::TransportError`. |
 | `Peddler::ResponseTooLargeError` | A response is larger than the client's `max_response_bytes:`. A `Peddler::TransportError`. |
-| `Peddler::AuthenticationError` | Login with Amazon rejected a token request. Has `status` and `code`, and matches patterns on them. |
+| `Peddler::AuthenticationError` | Login with Amazon rejected a token request. Has `status` and `code`, and matches patterns on them. Has `retry_after`, the seconds a `Retry-After` header asks to wait. |
 | `Peddler::PaginationError` | A `*_pages` enumerator cannot continue. Has `reason`. |
 | `Peddler::DocumentError` | A document transfer failed, or a document is not what the reader expects. |
 | `Peddler::DocumentTimeoutError` | A document transfer ran past its `timeout:`, or its connection died without a word. A `Peddler::DocumentError`. |

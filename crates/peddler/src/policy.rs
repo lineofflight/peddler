@@ -142,7 +142,7 @@ impl RetryPolicy {
 /// What `Retry-After` asks for: seconds, or the time left until a date, which is none
 /// once the date has passed. The longest, if the header repeats. A value that is
 /// neither is ignored.
-fn retry_after(headers: &[(String, String)], now: SystemTime) -> Option<Duration> {
+pub(crate) fn retry_after(headers: &[(String, String)], now: SystemTime) -> Option<Duration> {
     headers
         .iter()
         .filter(|(name, _)| name.eq_ignore_ascii_case("Retry-After"))

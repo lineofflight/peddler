@@ -39,6 +39,7 @@ module Peddler
   class AuthenticationError < StandardError
     # @rbs @status: Integer?
     # @rbs @code: String?
+    # @rbs @retry_after: Integer?
 
     # The HTTP status when Login with Amazon rejected the request
     attr_reader :status #: Integer?
@@ -46,10 +47,15 @@ module Peddler
     # What Login with Amazon names as the problem, such as "invalid_client" or "invalid_grant"
     attr_reader :code #: String?
 
-    #: (String message, ?Integer? status, ?code: String?) -> void
-    def initialize(message, status = nil, code: nil)
+    # The seconds to wait before another request, when Login with Amazon sent a `Retry-After` header, as it may with a
+    # 429. A date in the header counts as the seconds that were left until it.
+    attr_reader :retry_after #: Integer?
+
+    #: (String message, ?Integer? status, ?code: String?, ?retry_after: Integer?) -> void
+    def initialize(message, status = nil, code: nil, retry_after: nil)
       @status = status
       @code = code
+      @retry_after = retry_after
       super(message)
     end
 

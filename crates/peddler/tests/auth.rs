@@ -269,7 +269,14 @@ async fn rejection_is_not_followed_or_retried_and_keeps_only_a_plain_code() {
             .refresh("private-input")
             .await
             .unwrap_err();
-        assert_eq!(error, AuthError::Rejected { status, code: None });
+        assert_eq!(
+            error,
+            AuthError::Rejected {
+                status,
+                code: None,
+                retry_after: None
+            }
+        );
         assert_eq!(server.requests().len(), 1);
     }
     let named = json!({"error":"invalid_client","error_description":"private description"});
@@ -282,7 +289,8 @@ async fn rejection_is_not_followed_or_retried_and_keeps_only_a_plain_code() {
         error,
         AuthError::Rejected {
             status: 401,
-            code: Some("invalid_client".into())
+            code: Some("invalid_client".into()),
+            retry_after: None
         }
     );
     assert_eq!(error.to_string(), "authentication rejected (401)");
@@ -303,9 +311,33 @@ async fn rejection_is_not_followed_or_retried_and_keeps_only_a_plain_code() {
             error,
             AuthError::Rejected {
                 status: 400,
-                code: None
+                code: None,
+                retry_after: None
             }
         );
+    }
+}
+
+#[tokio::test]
+async fn a_rejection_keeps_what_retry_after_asks_for() {
+    for (headers, expected) in [
+        ("Retry-After: 7\r\n", Some(Duration::from_secs(7))),
+        (
+            "Retry-After: Wed, 21 Oct 2015 07:28:00 GMT\r\n",
+            Some(Duration::ZERO),
+        ),
+        ("Retry-After: soon\r\n", None),
+        ("", None),
+    ] {
+        let server = replies(vec![http(429, headers, b"{}")]).await;
+        let error = lwa(&server.url, Duration::from_secs(1))
+            .refresh("private-input")
+            .await
+            .unwrap_err();
+        let AuthError::Rejected { retry_after, .. } = error else {
+            panic!("{error:?}");
+        };
+        assert_eq!(retry_after, expected, "{headers:?}");
     }
 }
 
@@ -443,6 +475,7 @@ async fn source_coalesces_success_and_failure_without_retrying() {
     let rejected = AuthError::Rejected {
         status: 401,
         code: Some("invalid_grant".into()),
+        retry_after: None,
     };
     for (status, body, expected) in [
         (200, reply("shared", 120), Ok("shared")),
@@ -488,7 +521,8 @@ async fn source_failure_is_not_cached_and_the_next_call_recovers() {
         source.token().await.unwrap_err(),
         AuthError::Rejected {
             status: 401,
-            code: Some("invalid_grant".into())
+            code: Some("invalid_grant".into()),
+            retry_after: None
         }
     );
     assert_eq!(source.token().await.unwrap(), "recovered");

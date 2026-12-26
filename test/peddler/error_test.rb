@@ -82,7 +82,7 @@ module Peddler
         [name, value.superclass, value.instance_methods(false).sort] if value.is_a?(Class) && value < Exception
       end
       expected = [
-        [:AuthenticationError, StandardError, [:code, :deconstruct_keys, :status]],
+        [:AuthenticationError, StandardError, [:code, :deconstruct_keys, :retry_after, :status]],
         [:DocumentError, StandardError, []],
         [:DocumentTimeoutError, DocumentError, []],
         [:Error, StandardError, [:code, :deconstruct_keys, :request_id, :response, :status]],
@@ -96,7 +96,7 @@ module Peddler
       ]
 
       assert_equal(expected, errors)
-      assert_equal([:message, :status, :code], AuthenticationError.instance_method(:initialize).parameters.map(&:last))
+      assert_equal([:message, :status, :code, :retry_after], AuthenticationError.instance_method(:initialize).parameters.map(&:last))
     end
 
     private
