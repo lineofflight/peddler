@@ -6,10 +6,10 @@ require "structure"
 
 module Peddler
   module APIs
-    class Orders20260101
+    module Orders20260101
       # Information about the physical condition and quality of a trade-in product.
       TradeInCondition = Structure.new do
-        # @return [Array<UsageReading>] Usage measurements for the trade-in product at the time of valuation.
+        # Usage measurements for the trade-in product at the time of valuation.
         attribute?(:usage_readings, [UsageReading], from: "usageReadings")
       end
     end

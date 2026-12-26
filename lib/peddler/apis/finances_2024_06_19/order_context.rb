@@ -6,10 +6,10 @@ require "structure"
 
 module Peddler
   module APIs
-    class Finances20240619
+    module Finances20240619
       # Additional information about the order.
       OrderContext = Structure.new do
-        # @return [String] The order identifier that the seller assigned to the order.
+        # The order identifier that the seller assigned to the order.
         attribute?(:seller_order_id, String, from: "sellerOrderId")
       end
     end
