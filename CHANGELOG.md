@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+## [6.0.0.pre.2] - 2026-12-26
+
 ### Added
 
 - Add a `max_response_bytes:` option to the client: the most bytes the body of a response may have, with no limit by default. A larger one is cut off as it arrives and raises `Peddler::ResponseTooLargeError`, a `Peddler::TransportError`, without a retry. It takes the place of a cap set through 5.x's `http:`
