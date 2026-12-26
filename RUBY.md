@@ -225,11 +225,17 @@ orders = response.dig("payload", "Orders")
 
 A parameter value takes what an operation's argument takes: a String, a number, a boolean, a `Peddler::Marketplace`, or an Array of them, which is joined with commas. A method or a path that is not a String raises `ArgumentError`, such as `path must be a String`.
 
-The client takes two options. `timeout:` is the number of seconds each attempt of a call may take. There is no limit by default. Without `retries:` a call is one attempt. `retries:` is described under [Rate limiting](#rate-limiting). An option that breaks its rule raises `ArgumentError` that names it, such as `retries must be an Integer between 0 and 10`.
+The client takes three options. `timeout:` is the number of seconds each attempt of a call may take. There is no limit by default. Without `retries:` a call is one attempt. `max_response_bytes:` is described below, and `retries:` under [Rate limiting](#rate-limiting). An option that breaks its rule raises `ArgumentError` that names it, such as `retries must be an Integer between 0 and 10`.
 
 Set `timeout:` where a call must not hold its thread for long, such as in a web request. Without it, the system notices a connection that dies, within about a minute, and the call raises `Peddler::TimeoutError`. A server that stays connected and never answers is not noticed, and the call waits forever.
 
 Otherwise a call ends early only when Ruby raises in its thread: `Timeout.timeout`, `Thread#raise`, `Thread#kill` or an interrupt. Peddler then cancels the request and closes its connection, or ends the wait before a retry. A signal your program traps and `Thread#wakeup` raise nothing, so the call goes on and a wait is no shorter.
+
+A response is kept in memory whole. Set `max_response_bytes:` to cap its body, whatever its status. There is no limit by default. Peddler stops reading a larger one as it arrives, closes the connection and raises `Peddler::ResponseTooLargeError`. It doesn't retry the call. Amazon may have processed the request all the same. The limit holds for every operation, page, poll and `client.request`. The transfer of a document has `max_bytes:` instead: see [Streaming a document](#streaming-a-document).
+
+```ruby
+client = Peddler::Client.new(region: "eu-west-1", access_token: access_token, max_response_bytes: 10 * 1024 * 1024)
+```
 
 Requests go through the proxy that `HTTPS_PROXY` or `ALL_PROXY` names in the environment, unless `NO_PROXY` lists the host.
 
@@ -402,6 +408,7 @@ A failure that is not an HTTP error response from the API has a class of its own
 | --- | --- |
 | `Peddler::TransportError` | A request got no response: DNS, connection or TLS failed. |
 | `Peddler::TimeoutError` | The last attempt of a call ran past its `timeout:`, or its connection died without a word. So did a token request, or the request that looks a document up or creates one. A `Peddler::TransportError`. |
+| `Peddler::ResponseTooLargeError` | A response is larger than the client's `max_response_bytes:`. A `Peddler::TransportError`. |
 | `Peddler::AuthenticationError` | Login with Amazon rejected a token request. Has `status` and `code`, and matches patterns on them. |
 | `Peddler::PaginationError` | A `*_pages` enumerator cannot continue. Has `reason`. |
 | `Peddler::DocumentError` | A document transfer failed, or a document is not what the reader expects. |

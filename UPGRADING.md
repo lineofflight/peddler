@@ -30,7 +30,7 @@ One of them moved since 5.5.0. `fulfillment_outbound` is now Fulfillment Outboun
 
 `Peddler.<api>` and `Peddler::APIs::OrdersV0.new` are gone. `Peddler::APIs::OrdersV0` is now a module that holds the typed models, so `Peddler::APIs::OrdersV0::Order` still works.
 
-The `http:` option is gone, with the `http` gem. A client takes `timeout:`, the seconds each attempt of a call may take. Without it a request has no time limit, as in v5.
+The `http:` option is gone, with the `http` gem. A client takes `timeout:`, the seconds each attempt of a call may take. Without it a request has no time limit, as in v5. It also takes `max_response_bytes:`, for those who capped the size of a response through `http:`.
 
 An option that breaks its rule raises `ArgumentError` that names it, such as `retries must be an Integer between 0 and 10` or `region must be one of us-east-1, us-west-2, eu-west-1`.
 
@@ -212,7 +212,7 @@ rescue Peddler::TransportError
 end
 ```
 
-`Peddler::TimeoutError` is a `Peddler::TransportError`. Neither is a `Peddler::Error`. The [Ruby guide](RUBY.md#error-handling) lists every error class.
+`Peddler::TimeoutError` is a `Peddler::TransportError`, and so is `Peddler::ResponseTooLargeError`, which only a client with `max_response_bytes:` raises. None is a `Peddler::Error`. The [Ruby guide](RUBY.md#error-handling) lists every error class.
 
 #### 4. Sandbox
 

@@ -465,7 +465,7 @@ impl DocumentClient {
         let request = limited(self.pool.http.get(url), options.timeout);
         if let Some(interceptor) = self.pool.interceptor() {
             let request = request.build().map_err(transport)?;
-            let reply = within(deadline, self.pool.intercepted(interceptor, request))
+            let reply = within(deadline, self.pool.intercepted(interceptor, request, None))
                 .await
                 .ok_or(Error::Timeout)??;
             let (status, headers, body) = accepted_reply(reply)?;
@@ -577,7 +577,7 @@ impl DocumentClient {
                 whole.extend_from_slice(&chunk?);
             }
             let request = request.body(whole).build().map_err(transport)?;
-            let reply = within(deadline, self.pool.intercepted(interceptor, request))
+            let reply = within(deadline, self.pool.intercepted(interceptor, request, None))
                 .await
                 .ok_or(Error::Timeout)??;
             let (status, headers, mut body) = accepted_reply(reply)?;

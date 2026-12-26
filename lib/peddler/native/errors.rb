@@ -15,6 +15,12 @@ module Peddler
   # The request that looks a document up by its ID, or creates a feed document, raises this too.
   class TimeoutError < TransportError; end
 
+  # A response with a body larger than the `max_response_bytes:` of the client
+  #
+  # The rest of the body was not read and the connection is closed. The client doesn't retry the call, whatever its
+  # `retries:`. Amazon may have processed the request.
+  class ResponseTooLargeError < TransportError; end
+
   # A client, a Peddler::LWA or a token source that was created before the process forked and is used in the
   # child
   #

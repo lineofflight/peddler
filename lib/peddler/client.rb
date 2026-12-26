@@ -39,14 +39,19 @@ module Peddler
     # @rbs base_url: String? -- a custom destination instead of Amazon's endpoint for a region
     # @rbs timeout: Integer | Float | nil -- seconds for each attempt of a call, without a limit unless given. The waits
     #   between retries are not counted.
+    # @rbs max_response_bytes: Integer? -- the most bytes the body of a response may have, without a limit unless given.
+    #   A larger one is cut off as it arrives and raises Peddler::ResponseTooLargeError. The transfer of a document has
+    #   `max_bytes:` instead.
     # @rbs retries: Integer -- how often to retry a throttled request, or a GET that failed, from 0 to 10
     # @rbs return: void
     # Raises ArgumentError if an option breaks its rule. The message names the option and the rule.
-    def initialize(access_token:, region: nil, base_url: nil, timeout: nil, retries: 0)
+    def initialize(access_token:, region: nil, base_url: nil, timeout: nil, max_response_bytes: nil,
+      retries: 0)
       raise ArgumentError, "provide either region or base_url" unless region.nil? ^ base_url.nil?
       unless retries.is_a?(Integer) && retries.between?(0, 10)
         raise ArgumentError, "retries must be an Integer between 0 and 10"
       end
+      Native::TransferConfig.limit(:max_response_bytes, max_response_bytes) unless max_response_bytes.nil?
 
       @sandbox = false
       unless region.nil?
@@ -59,7 +64,8 @@ module Peddler
       source = Native.token_source(access_token)
       # The native layer checks the base URL and names it in what it raises.
       config = { base_url: base_url.to_s, access_token: source ? nil : Native.access_token(access_token),
-        timeout: Native.timeout(timeout), retries: retries, user_agent: Native.user_agent }
+        timeout: Native.timeout(timeout), max_response_bytes: max_response_bytes, retries: retries,
+        user_agent: Native.user_agent }
       engine = Native.engine(Native.generate(config) || raise(ArgumentError, "base_url must be valid UTF-8"))
       @engine = source ? engine.with_token_source(source) : engine
     end
@@ -118,6 +124,7 @@ module Peddler
     # Raises ArgumentError if an argument breaks its rule. The message names the argument.
     # Raises Peddler::Error if the response is outside 2xx.
     # Raises Peddler::TimeoutError if the last attempt takes longer than the client's timeout.
+    # Raises Peddler::ResponseTooLargeError if the response is larger than the client's `max_response_bytes:`.
     # Raises Peddler::TransportError if the request can't be sent or the response can't be read.
     # Raises Peddler::ForkError if the client was built before the process forked.
     def request(method, path, params: {}, body: nil)

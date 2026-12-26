@@ -195,6 +195,9 @@ fn transport_error(ruby: &Ruby, error: peddler::Error) -> Error {
     match error {
         peddler::Error::InvalidRequest => Error::new(ruby.exception_arg_error(), "invalid request"),
         peddler::Error::Timeout => native_error(ruby, "TimeoutError", "request timed out"),
+        peddler::Error::ResponseTooLarge => {
+            native_error(ruby, "ResponseTooLargeError", &error.to_string())
+        }
         peddler::Error::Authentication(error) => lwa::error(ruby, error),
         // A transport failure, and whatever the core names later.
         _ => native_error(ruby, "TransportError", "transport failed"),
@@ -417,6 +420,8 @@ struct Config {
     access_token: Option<String>,
     /// Absent for no limit.
     timeout: Option<f64>,
+    /// Absent for no limit.
+    max_response_bytes: Option<u64>,
     retries: u32,
     /// How the gem identifies itself to the Selling Partner API. Without one, requests
     /// carry the pool's.
@@ -430,12 +435,13 @@ impl Config {
         let source = TokenSource::new(hook::token);
         let mut config = ClientConfig::new(self.base_url.clone(), source);
         config.timeout = self.timeout.map(timeout).transpose()?;
+        config.max_response_bytes = self.max_response_bytes;
         config.retry = RetryPolicy {
             max_retries: self.retries,
         };
         config.user_agent = self.user_agent.clone();
         config.pool = Some(pool.clone());
-        // Ruby checked the retries, and a token is checked below, which leaves the base URL.
+        // Ruby checked the limit and the retries, and a token is checked below, which leaves the base URL.
         let client = Client::with_config(config).map_err(|_| BASE_URL)?;
         match &self.access_token {
             Some(token) => client.with_access_token(token).map_err(|_| ACCESS_TOKEN),

@@ -1,10 +1,10 @@
 mod support;
 
 use base64::{Engine, engine::general_purpose::STANDARD};
-use peddler::{Client, Error, Request};
+use peddler::{Client, ClientConfig, Error, Request};
 use serde::Deserialize;
 use std::time::Duration;
-use support::{bind, http, read_request, replies};
+use support::{Reply, bind, http, read_request, replies};
 use tokio::io::AsyncWriteExt;
 
 const TOKEN: &str = "synthetic-secret-token";
@@ -344,4 +344,72 @@ async fn sequential_clones_reuse_the_same_connection() {
         b"ok"
     );
     task.await.unwrap();
+}
+
+/// A client that takes a body of at most `limit` bytes and has retries left.
+fn capped(origin: &str, limit: u64) -> Client {
+    let mut config = ClientConfig::new(origin, TOKEN);
+    config.max_response_bytes = Some(limit);
+    config.retry.max_retries = 2;
+    Client::with_config(config).unwrap()
+}
+
+#[tokio::test]
+async fn a_body_past_the_limit_is_cut_off_as_it_arrives_and_not_asked_for_again() {
+    const TOTAL: usize = 200 * 1024 * 1024;
+    let (listener, origin) = bind().await;
+    let server = tokio::spawn(async move {
+        let (mut stream, _) = listener.accept().await.unwrap();
+        // One attempt only: a second one would find nobody listening.
+        drop(listener);
+        read_request(&mut stream).await;
+        // No length is declared, so only the bytes that arrive tell the size.
+        let head = b"HTTP/1.1 200 Test\r\nConnection: close\r\n\r\n";
+        stream.write_all(head).await.unwrap();
+        let chunk = [b'x'; 64 * 1024];
+        let mut sent = 0;
+        while sent < TOTAL && stream.write_all(&chunk).await.is_ok() {
+            sent += chunk.len();
+        }
+        sent
+    });
+    let error = capped(&origin, 100_000).execute(get("/")).await;
+    assert_eq!(error.unwrap_err(), Error::ResponseTooLarge);
+    // What the server got rid of is what the buffers of the two sockets hold.
+    let sent = server.await.unwrap();
+    assert!(sent < TOTAL / 4, "{sent}");
+}
+
+#[tokio::test]
+async fn a_declared_length_past_the_limit_is_refused_before_the_body() {
+    for status in [200, 503] {
+        let head = format!("HTTP/1.1 {status} Test\r\nContent-Length: 11\r\n\r\n");
+        let server = replies(vec![Reply::raw(head).held(Duration::from_secs(5))]).await;
+        let client = capped(&server.url, 10);
+        let call = client.execute(get("/"));
+        let result = tokio::time::timeout(Duration::from_secs(2), call).await;
+        assert_eq!(result.unwrap().unwrap_err(), Error::ResponseTooLarge);
+    }
+}
+
+#[tokio::test]
+async fn a_body_of_exactly_the_limit_is_returned_and_a_limit_of_zero_is_refused() {
+    let server = replies(vec![
+        http(200, "", b"0123456789"),
+        Reply::raw("HTTP/1.1 200 Test\r\nConnection: close\r\n\r\n0123456789"),
+        http(200, "", b"0123456789"),
+    ])
+    .await;
+    let client = capped(&server.url, 10);
+    for _ in 0..2 {
+        assert_eq!(client.execute(get("/")).await.unwrap().body, b"0123456789");
+    }
+    // A view keeps the limit.
+    let view = capped(&server.url, 9).with_access_token("other").unwrap();
+    let error = view.execute(get("/")).await.unwrap_err();
+    assert_eq!(error, Error::ResponseTooLarge);
+    let mut config = ClientConfig::new(&server.url, TOKEN);
+    config.max_response_bytes = Some(0);
+    let refused = Client::with_config(config).unwrap_err();
+    assert_eq!(refused, Error::InvalidRequest);
 }

@@ -129,6 +129,71 @@ class ClientTest < NativeTest
     end
   end
 
+  def test_a_response_larger_than_max_response_bytes_is_cut_off_as_it_arrives
+    total = 200 * 1024 * 1024
+    chunk = "x" * 65_536
+    sent = Queue.new
+    # Without a Content-Length, only the bytes that arrive tell the size.
+    handler = lambda do |socket, *|
+      written = 0
+      socket.write("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n")
+      written += socket.write(chunk) while written < total
+    rescue SystemCallError
+      nil
+    ensure
+      sent << written
+    end
+    serve(handler: handler) do |url|
+      # A GET with retries left: the server answers once, so a second attempt would fail to connect.
+      error = assert_raises(Peddler::ResponseTooLargeError) do
+        client(url, max_response_bytes: 100_000, retries: 2).request("GET", "/")
+      end
+
+      assert_equal("response is larger than max_response_bytes", error.message)
+      # What the server got rid of is what the buffers of the two sockets hold.
+      assert_operator(Timeout.timeout(3) { sent.pop }, :<, total / 4)
+    end
+  end
+
+  def test_a_response_that_declares_more_than_max_response_bytes_is_not_read
+    handler = lambda do |socket, *|
+      socket.write("HTTP/1.1 500 Test\r\nContent-Length: 11\r\n\r\n")
+
+      assert(socket.wait_readable(3), "refused connection stayed open")
+      assert_nil(socket.read(1))
+    end
+
+    serve(handler: handler) do |url|
+      assert_raises(Peddler::ResponseTooLargeError) { client(url, max_response_bytes: 10).request("GET", "/") }
+    end
+  end
+
+  def test_max_response_bytes_holds_for_operations_and_views_and_allows_its_own_size
+    body = JSON.generate(payload: {})
+    serve_keep_alive(responder: ->(*) { [200, body] }) do |url, *|
+      exact = client(url, max_response_bytes: body.bytesize)
+      short = client(url, max_response_bytes: body.bytesize - 1)
+
+      assert_equal(body, exact.request("GET", "/").body)
+      assert_equal(body, client(url).request("GET", "/").body)
+      [
+        -> { short.orders_v0.get_order("1") },
+        -> { short.with_access_token("other").request("GET", "/") },
+        -> { short.with_access_token(-> { "source" }).request("GET", "/") },
+        -> { short.reports.wait_for_report("1", timeout: 5) },
+        -> { short.reports.download_report_document("1") },
+      ].each { |call| assert_raises(Peddler::ResponseTooLargeError, &call) }
+    end
+  end
+
+  def test_max_response_bytes_is_a_positive_integer
+    [0, -1, 1.5, "10", true, 1 << 64].each do |value|
+      error = assert_raises(ArgumentError, value.inspect) { client("http://127.0.0.1:1", max_response_bytes: value) }
+
+      assert_equal("max_response_bytes must be a positive Integer that fits in 64 bits", error.message)
+    end
+  end
+
   def test_concurrent_calls_and_ruby_thread_progress
     arrived = Queue.new
     release = Queue.new

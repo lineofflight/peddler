@@ -130,10 +130,10 @@ module Peddler
     end
 
     def test_keeps_policy_options_and_nothing_else
-      policy = config(region: "eu-west-1", access_token: "token", timeout: 5, retries: 2)
+      policy = config(region: "eu-west-1", access_token: "token", timeout: 5, max_response_bytes: 1024, retries: 2)
 
-      assert_equal([5, 2], policy.values_at("timeout", "retries"))
-      assert_equal(["access_token", "base_url", "retries", "timeout", "user_agent"], policy.keys.sort)
+      assert_equal([5, 1024, 2], policy.values_at("timeout", "max_response_bytes", "retries"))
+      assert_equal(["access_token", "base_url", "max_response_bytes", "retries", "timeout", "user_agent"], policy.keys.sort)
     end
 
     def test_lwa_defaults_the_application_credentials_from_the_environment

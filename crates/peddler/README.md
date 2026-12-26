@@ -49,7 +49,7 @@ let client = Client::new("https://sellingpartnerapi-eu.amazon.com", "Atza|...")?
 
 Put `sandbox.` before the host for Amazon's sandbox. The base URL takes no path. Plain `http` is accepted for `localhost` and loopback addresses only, so that a token is never sent unencrypted over a network.
 
-`ClientConfig` sets the rest: the timeout of an attempt, retries, a `User-Agent` of your own and a connection pool to share.
+`ClientConfig` sets the rest: the timeout of an attempt, the most bytes a response may have, retries, a `User-Agent` of your own and a connection pool to share.
 
 ```rust
 use peddler::{Client, ClientConfig, policy::RetryPolicy};
@@ -57,9 +57,12 @@ use std::time::Duration;
 
 let mut config = ClientConfig::new("https://sellingpartnerapi-eu.amazon.com", "Atza|...");
 config.timeout = Some(Duration::from_secs(60));
+config.max_response_bytes = Some(10 * 1024 * 1024);
 config.retry = RetryPolicy { max_retries: 3 };
 let client = Client::with_config(config)?;
 ```
+
+A response is kept in memory whole. With `max_response_bytes`, a larger one is cut off as it arrives, its connection is closed and the call returns `Error::ResponseTooLarge`, without a retry. There is no limit by default. The transfer of a document has `max_bytes` instead.
 
 A client is cheap to clone, and clones share its connection pool. `with_access_token` returns a clone that sends another token, for another seller or a restricted data token.
 
@@ -403,7 +406,7 @@ Numbers are `serde_json::Number` with arbitrary precision, so a decimal amount k
 
 | Type | Is |
 | --- | --- |
-| `peddler::Error` | a call that got no response: `InvalidRequest`, `Timeout`, `Transport`, or `Authentication` when a token source failed |
+| `peddler::Error` | a call that got no response it could return: `InvalidRequest`, `Timeout`, `Transport`, `ResponseTooLarge`, or `Authentication` when a token source failed |
 | `api_error::ApiError` | a response outside 2xx, from `error_for_status` |
 | `DecodeError` | a response that is not the status or the JSON a decoder expects |
 | `auth::AuthError` | a token request that failed or that LWA rejected |

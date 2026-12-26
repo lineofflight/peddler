@@ -27,8 +27,9 @@ module Peddler
     # - region: the AWS region of the selling region, unless base_url is given
     # - base_url: a custom destination instead of Amazon's endpoint for a region
     # - timeout: seconds for each attempt of a call, without a limit unless given. The waits between retries are not counted.
+    # - max_response_bytes: the most bytes the body of a response may have, without a limit unless given. A larger one is cut off as it arrives and raises Peddler::ResponseTooLargeError. The transfer of a document has `max_bytes:` instead.
     # - retries: how often to retry a throttled request, or a GET that failed, from 0 to 10
-    def initialize: (access_token: String | Native::_TokenSource, ?region: String?, ?base_url: String?, ?timeout: Integer | Float | nil, ?retries: Integer) -> void
+    def initialize: (access_token: String | Native::_TokenSource, ?region: String?, ?base_url: String?, ?timeout: Integer | Float | nil, ?max_response_bytes: Integer?, ?retries: Integer) -> void
 
     # A view of this client that sends another access token
     #
@@ -62,6 +63,7 @@ module Peddler
     # Raises ArgumentError if an argument breaks its rule. The message names the argument.
     # Raises Peddler::Error if the response is outside 2xx.
     # Raises Peddler::TimeoutError if the last attempt takes longer than the client's timeout.
+    # Raises Peddler::ResponseTooLargeError if the response is larger than the client's `max_response_bytes:`.
     # Raises Peddler::TransportError if the request can't be sent or the response can't be read.
     # Raises Peddler::ForkError if the client was built before the process forked.
     #

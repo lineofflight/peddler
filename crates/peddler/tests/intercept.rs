@@ -255,6 +255,26 @@ async fn a_failure_is_the_error_of_each_client_and_is_retried_as_one() {
 }
 
 #[tokio::test]
+async fn the_limit_of_a_response_holds_for_an_answer_and_for_a_real_one() {
+    let server = replies(vec![http(200, "", b"12345")]).await;
+    let script = Script::new(vec![
+        Step::Answer(200, vec![], b"12345".to_vec()),
+        Step::Real,
+    ]);
+    let mut config = ClientConfig::new(&server.url, "secret-token");
+    config.max_response_bytes = Some(4);
+    config.pool = Some(script.pool());
+    let client = Client::with_config(config).unwrap();
+    for _ in 0..2 {
+        let error = client.execute(get()).await.unwrap_err();
+        assert_eq!(error, Error::ResponseTooLarge);
+    }
+    // The interceptor never got the real one.
+    assert_eq!(server.requests().len(), 1);
+    assert!(script.seen.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
 async fn a_token_source_is_asked_before_every_exchange_of_a_call() {
     let script = Script::new(vec![
         Step::Answer(429, vec![("retry-after", "0")], vec![]),

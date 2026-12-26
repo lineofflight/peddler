@@ -161,7 +161,7 @@ impl LwaClient {
             let tokens: LwaTokens = match pool.interceptor() {
                 Some(interceptor) => {
                     let request = request.build().map_err(transport)?;
-                    read_reply(pool.intercepted(interceptor, request).await?)?
+                    read_reply(pool.intercepted(interceptor, request, None).await?)?
                 }
                 None => read_response(request.send().await.map_err(transport)?).await?,
             };

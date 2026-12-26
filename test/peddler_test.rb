@@ -27,13 +27,14 @@ class PeddlerTest < Minitest::Test
     [
       :Client, :Response, :Error, :LWA, :Document, :TransportError,
       :TimeoutError, :AuthenticationError, :ForkError, :DocumentError, :DocumentTimeoutError, :PaginationError,
-      :WorkflowError, :WorkflowTimeoutError,
+      :WorkflowError, :WorkflowTimeoutError, :ResponseTooLargeError,
     ].each { |name| assert(Peddler.const_defined?(name, false), "Peddler::#{name} is missing") }
     [:Pagination, :Continuation].each { |name| refute(Peddler.const_defined?(name, false), "Peddler::#{name} is internal") }
   end
 
   def test_transport_level_errors_keep_their_hierarchy_and_are_not_api_errors
     assert_equal(Peddler::TransportError, Peddler::TimeoutError.superclass)
+    assert_equal(Peddler::TransportError, Peddler::ResponseTooLargeError.superclass)
     assert_equal(Peddler::DocumentError, Peddler::DocumentTimeoutError.superclass)
     assert_equal(Peddler::WorkflowError, Peddler::WorkflowTimeoutError.superclass)
     [

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+### Added
+
+- Add a `max_response_bytes:` option to the client: the most bytes the body of a response may have, with no limit by default. A larger one is cut off as it arrives and raises `Peddler::ResponseTooLargeError`, a `Peddler::TransportError`, without a retry. It takes the place of a cap set through 5.x's `http:`
+
 ### Models
 
 - **Added**: Finances 2024-06-19: `payments` and `promotions` fields on `Context`, `adjustment_id`, `claim_id`, `reason_code`, `reason_description`, `provider_id`, `seller_order_id`, and `seller_store_name` fields on `Context`/related contexts, backed by new `AdjustmentContext`, `OrderContext`, `Payment`, `Promotion`, `PromotionContext`, and `PromotionDetails` types

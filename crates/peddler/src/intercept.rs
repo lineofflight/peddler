@@ -46,6 +46,8 @@ pub enum Failure {
     Timeout,
     /// The request couldn't be sent or the response couldn't be read.
     Transport,
+    /// The response is larger than the client takes.
+    TooLarge,
 }
 
 /// The response of an exchange, once it is there.
@@ -78,11 +80,13 @@ impl Pool {
             .filter(|interceptor| interceptor.enabled())
     }
 
-    /// Hands a request with a buffered body to the interceptor.
+    /// Hands a request with a buffered body to the interceptor. `limit` is the most bytes
+    /// the body of the response may have, whether the interceptor or the network gives it.
     pub(crate) async fn intercepted(
         &self,
         interceptor: &dyn Interceptor,
         request: reqwest::Request,
+        limit: Option<u64>,
     ) -> Result<Response, Failure> {
         let exchange = Exchange {
             method: request.method().as_str().to_owned(),
@@ -97,16 +101,13 @@ impl Pool {
         };
         let real = Box::pin(async move {
             let response = self.http.execute(request).await.map_err(failure)?;
-            let status = response.status().as_u16();
-            let headers = pairs(response.headers());
-            let body = response.bytes().await.map_err(failure)?.into();
-            Ok(Response {
-                status,
-                headers,
-                body,
-            })
+            crate::collect(response, limit).await
         });
-        interceptor.exchange(exchange, real).await
+        let reply = interceptor.exchange(exchange, real).await?;
+        if limit.is_some_and(|limit| reply.body.len() as u64 > limit) {
+            return Err(Failure::TooLarge);
+        }
+        Ok(reply)
     }
 
     /// The headers of a request with those the HTTP client adds when it sends one that
@@ -127,7 +128,8 @@ fn text(value: &HeaderValue) -> String {
     String::from_utf8_lossy(value.as_bytes()).into_owned()
 }
 
-fn pairs(headers: &HeaderMap) -> Vec<(String, String)> {
+/// Headers as a response keeps them.
+pub(crate) fn pairs(headers: &HeaderMap) -> Vec<(String, String)> {
     headers
         .iter()
         .map(|(name, value)| (name.as_str().to_owned(), text(value)))
@@ -149,7 +151,7 @@ pub(crate) fn header_map(headers: &[(String, String)]) -> HeaderMap {
     map
 }
 
-fn failure(error: reqwest::Error) -> Failure {
+pub(crate) fn failure(error: reqwest::Error) -> Failure {
     crate::classify(error, Failure::Timeout, Failure::Transport)
 }
 
@@ -158,6 +160,7 @@ impl From<Failure> for crate::Error {
         match failure {
             Failure::Timeout => Self::Timeout,
             Failure::Transport => Self::Transport,
+            Failure::TooLarge => Self::ResponseTooLarge,
         }
     }
 }
@@ -167,6 +170,7 @@ impl From<Failure> for crate::auth::AuthError {
         match failure {
             Failure::Timeout => Self::Timeout,
             Failure::Transport => Self::Transport,
+            Failure::TooLarge => Self::InvalidResponse,
         }
     }
 }
@@ -176,6 +180,7 @@ impl From<Failure> for crate::documents::Error {
         match failure {
             Failure::Timeout => Self::Timeout,
             Failure::Transport => Self::Transport,
+            Failure::TooLarge => Self::ByteLimit,
         }
     }
 }

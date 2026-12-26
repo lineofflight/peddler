@@ -120,7 +120,7 @@ end
 
 Treat 4xx errors as permanent: do not retry without fixing the underlying request parameters or permissions.
 
-Not every failure is a `Peddler::Error`. `Peddler::TransportError` (and its subclass `Peddler::TimeoutError`) means no response arrived. `Peddler::AuthenticationError` means Login with Amazon rejected a token request: its `code` `"invalid_grant"` means the seller must authorize again. `ArgumentError` means an option or argument broke its rule and nothing was sent. Its message names it, such as `order_id is required`.
+Not every failure is a `Peddler::Error`. `Peddler::TransportError` (and its subclass `Peddler::TimeoutError`) means no response arrived. Its other subclass, `Peddler::ResponseTooLargeError`, means a response was larger than the client's `max_response_bytes:` (no limit by default): rescue it first and don't retry, since the same request is likely to get the same response. `Peddler::AuthenticationError` means Login with Amazon rejected a token request: its `code` `"invalid_grant"` means the seller must authorize again. `ArgumentError` means an option or argument broke its rule and nothing was sent. Its message names it, such as `order_id is required`.
 
 ## Pagination
 

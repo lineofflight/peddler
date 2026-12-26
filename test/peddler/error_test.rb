@@ -88,6 +88,7 @@ module Peddler
         [:Error, StandardError, [:code, :deconstruct_keys, :request_id, :response, :status]],
         [:ForkError, StandardError, []],
         [:PaginationError, StandardError, [:reason]],
+        [:ResponseTooLargeError, TransportError, []],
         [:TimeoutError, TransportError, []],
         [:TransportError, StandardError, []],
         [:WorkflowError, StandardError, []],

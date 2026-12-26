@@ -68,6 +68,7 @@ mod url;
 pub use operation::{DecodeError, TypedResponse};
 
 use auth::{AuthError, TokenSource};
+use intercept::Failure;
 use policy::{Call, Outcome, RetryPolicy};
 use reqwest::{Method, Url, header::HeaderValue};
 use std::{future::Future, sync::Arc, time::Duration};
@@ -175,6 +176,11 @@ pub struct ClientConfig {
     /// The waits between the attempts of a retried call are not counted. The default is
     /// no limit.
     pub timeout: Option<Duration>,
+    /// The most bytes the body of a response may have, whatever its status. A larger
+    /// one is cut off as it arrives, and the call fails with
+    /// [`Error::ResponseTooLarge`]. Documents have a limit of their own. The default is
+    /// no limit.
+    pub max_response_bytes: Option<u64>,
     /// How often a throttled or failed call is retried. The default is never.
     pub retry: RetryPolicy,
     /// Sent to the Selling Partner API in place of the pool's User-Agent.
@@ -183,12 +189,14 @@ pub struct ClientConfig {
     pub pool: Option<Pool>,
 }
 impl ClientConfig {
-    /// A configuration with no timeout, no retries and a pool of its own.
+    /// A configuration with no timeout, no limit on a response, no retries and a pool of
+    /// its own.
     pub fn new(base_url: impl Into<String>, access_token: impl Into<AccessToken>) -> Self {
         Self {
             base_url: base_url.into(),
             access_token: access_token.into(),
             timeout: None,
+            max_response_bytes: None,
             retry: RetryPolicy::default(),
             user_agent: None,
             pool: None,
@@ -206,6 +214,7 @@ pub struct Client {
     user_agent: Option<HeaderValue>,
     retry: RetryPolicy,
     timeout: Option<Duration>,
+    max_response_bytes: Option<u64>,
     /// Whether the origin is Amazon's sandbox, where a 429 has a wait of its own.
     sandbox: bool,
     /// The rate a view was given in place of the documented ones, which may be none.
@@ -258,13 +267,16 @@ pub struct Response {
 #[non_exhaustive]
 pub enum Error {
     /// The client was given something it can't use or send: a base URL, a token, a
-    /// timeout, a rate, a path, a header or an argument.
+    /// timeout, a limit, a rate, a path, a header or an argument.
     InvalidRequest,
     /// The last attempt took longer than the client's timeout, or the system gave up on
     /// its connection.
     Timeout,
     /// The request couldn't be sent or the response couldn't be read.
     Transport,
+    /// The body of the response is larger than `max_response_bytes`. The rest of it was
+    /// not read, and the call is not retried. Amazon may have processed the request.
+    ResponseTooLarge,
     /// A token source failed or returned something that can't be sent.
     Authentication(AuthError),
 }
@@ -275,6 +287,7 @@ impl std::fmt::Display for Error {
             Self::InvalidRequest => "invalid request",
             Self::Timeout => "request timed out",
             Self::Transport => "transport failed",
+            Self::ResponseTooLarge => "response is larger than max_response_bytes",
             Self::Authentication(_) => "authentication failed",
         })
     }
@@ -302,12 +315,13 @@ impl Client {
 
     /// A client from a configuration. It refuses a base URL that isn't an origin, a
     /// token or User-Agent that can't be a header, a timeout no deadline can be set
-    /// by and more than 10 retries.
+    /// by, a limit of zero bytes and more than 10 retries.
     pub fn with_config(config: ClientConfig) -> Result<Self, Error> {
         let ClientConfig {
             base_url,
             access_token,
             timeout,
+            max_response_bytes,
             retry,
             user_agent,
             pool,
@@ -325,6 +339,7 @@ impl Client {
             || (scheme == "http" && !url::is_loopback(&origin))
             // Zero, or too long for a deadline to be set by.
             || timeout.is_some_and(|timeout| deadline(timeout).is_none())
+            || max_response_bytes == Some(0)
         {
             return Err(Error::InvalidRequest);
         }
@@ -352,6 +367,7 @@ impl Client {
             user_agent,
             retry,
             timeout,
+            max_response_bytes,
             sandbox,
             rate_limit: None,
         })
@@ -418,7 +434,7 @@ impl Client {
                 },
                 Err(Error::Timeout | Error::Transport) => Outcome::Failed,
                 // What another attempt wouldn't change. A token source that failed is not
-                // asked again.
+                // asked again, nor is a response that was too large.
                 Err(_) => return result,
             };
             retry += 1;
@@ -503,8 +519,10 @@ impl Client {
             let mut request = buffered.try_clone().expect("buffered body is repeatable");
             async move {
                 self.authorize(request.headers_mut(), &token);
+                let limit = self.max_response_bytes;
                 if let Some(interceptor) = self.pool.interceptor() {
-                    return Ok(self.pool.intercepted(interceptor, request).await?);
+                    let reply = self.pool.intercepted(interceptor, request, limit).await?;
+                    return Ok(reply);
                 }
                 let response = self
                     .pool
@@ -512,7 +530,7 @@ impl Client {
                     .execute(request)
                     .await
                     .map_err(classify_transport)?;
-                collect(response).await
+                Ok(collect(response, limit).await?)
             }
         })
         .await
@@ -549,25 +567,38 @@ fn classify_transport(error: reqwest::Error) -> Error {
     classify(error, Error::Timeout, Error::Transport)
 }
 
-/// The whole response, whatever its status.
-async fn collect(response: reqwest::Response) -> Result<Response, Error> {
+/// The whole response, whatever its status, unless its body is larger than `limit`. The
+/// connection is closed once it is, with the rest of the body unread.
+pub(crate) async fn collect(
+    response: reqwest::Response,
+    limit: Option<u64>,
+) -> Result<Response, Failure> {
     let status = response.status().as_u16();
-    let headers = response
-        .headers()
-        .iter()
-        .map(|(name, value)| {
-            (
-                name.as_str().to_owned(),
-                String::from_utf8_lossy(value.as_bytes()).into_owned(),
-            )
-        })
-        .collect();
-    let body = response.bytes().await.map_err(classify_transport)?.into();
+    let headers = intercept::pairs(response.headers());
+    let body = match limit {
+        None => response.bytes().await.map_err(intercept::failure)?.into(),
+        Some(limit) => bounded(response, limit).await?,
+    };
     Ok(Response {
         status,
         headers,
         body,
     })
+}
+
+/// The body, refused by its declared length or at the chunk that takes it past `limit`.
+async fn bounded(mut response: reqwest::Response, limit: u64) -> Result<Vec<u8>, Failure> {
+    if response.content_length().is_some_and(|size| size > limit) {
+        return Err(Failure::TooLarge);
+    }
+    let mut body = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(intercept::failure)? {
+        if chunk.len() as u64 > limit - body.len() as u64 {
+            return Err(Failure::TooLarge);
+        }
+        body.extend_from_slice(&chunk);
+    }
+    Ok(body)
 }
 
 /// The instant `timeout` from now, unless the timeout is zero or too long to represent.
